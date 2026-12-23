@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<title>Έξις</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Έξις"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" media="(prefers-color-scheme:light)" content="#dfe5da"><meta name="theme-color" media="(prefers-color-scheme:dark)" content="#141914">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
+<style>
+@font-face{font-family:Commissioner;font-weight:100 900;src:url(commissioner-greek-wght-normal.woff2) format("woff2");unicode-range:U+0370-03FF}
+@font-face{font-family:Commissioner;font-weight:100 900;src:url(commissioner-latin-wght-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F}
+:root{color-scheme:light dark;--bg:light-dark(#dfe5da,#141914);--ink:light-dark(#232b22,#edf1e8);--dim:light-dark(#566053,#a0ab9b);--line:light-dark(#cfd7c9,#30392f);--soft:light-dark(#e4e9df,#273027);--card:light-dark(#f6f8f3,#1e251e);--edge:light-dark(#ffffff,#364035);--shade:light-dark(#43523f1f,#0006);--glow:light-dark(#fffbe6,#52603a);--main:light-dark(#4d5f45,#c3d1b1);--on:light-dark(#fff,#1a2119);--bad:light-dark(#c62f1c,#ff7a63)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg)}body{margin:0;min-height:100dvh;background:radial-gradient(90% 380px at 82% -60px,var(--glow),transparent) no-repeat,var(--bg);color:var(--ink);font:16px/1.45 Commissioner,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0;min-height:44px;touch-action:manipulation}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+h1,h2,p{margin:0}h1{font-size:36px;line-height:1.05;font-weight:500;letter-spacing:-.01em}h2{font-size:22px;line-height:1.2;font-weight:700;overflow-wrap:anywhere}
+.row{display:flex;align-items:center;gap:8px}.grow{flex:1}.dim{color:var(--dim)}.small{font-size:14px}
+.sq{width:44px;display:grid;place-items:center;flex:none}
+svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.page{max-width:560px;margin:auto;padding:calc(24px + env(safe-area-inset-top)) 20px calc(60px + env(safe-area-inset-bottom))}
+header{margin-bottom:22px}
+.cat{color:var(--dim);font-size:14px;font-weight:500;margin:22px 4px 8px}
+.card,.hab{background:var(--card);border-radius:22px;box-shadow:inset 0 1px 0 var(--edge),0 10px 24px -12px var(--shade);margin-bottom:10px}
+.hab{display:flex;align-items:center;gap:14px;min-height:76px;padding:4px 16px 4px 18px}.card{padding:16px}
+.tabs{display:flex;background:var(--soft);border-radius:18px;padding:4px;margin-bottom:18px;box-shadow:inset 0 1px 3px var(--shade)}.tabs button{flex:1;border-radius:14px;font-weight:500;color:var(--dim)}.tabs [aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:inset 0 1px 0 var(--edge),0 3px 8px -3px var(--shade)}
+.pickh{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -20px 12px;padding:2px 20px}.pickh button{flex:none;padding:0 15px;border-radius:22px;background:var(--soft);font-size:15px}.pickh [aria-pressed=true]{background:var(--main);color:var(--on)}
+.mon{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;text-align:center;font-size:13px;margin-top:6px}.mon button{aspect-ratio:1;min-height:0;width:100%;border-radius:50%;font-size:15px;font-weight:500;background:color-mix(in srgb,var(--c) calc(var(--p)*1%),var(--soft))}.mon .hi{color:#fff}.mon .full{box-shadow:0 0 14px color-mix(in srgb,var(--c) 55%,transparent)}.mon .x{box-shadow:inset 0 0 0 2px var(--bad)}.mon .sel{outline:2px solid var(--ink);outline-offset:2px}.mon button:disabled{background:none;color:var(--dim);opacity:.5;cursor:default}
+.gt{display:flex;align-items:center;gap:12px}.card .grid{margin:12px 0 2px}
+.open{flex:1;text-align:left;padding:8px 0}
+.nm{display:block;font-size:18px;font-weight:500;line-height:1.25;overflow-wrap:anywhere}
+.wk{display:flex;gap:4px;margin-top:7px}.wk i{width:12px;height:12px;border-radius:4px;background:var(--line)}.wk .on{background:var(--c);box-shadow:0 0 6px color-mix(in srgb,var(--c) 45%,transparent)}.wk .x{background:none;box-shadow:inset 0 0 0 2px var(--bad)}
+.tick{width:46px;height:46px;border-radius:50%;flex:none;display:grid;place-items:center;border:2px solid var(--line);background:var(--bg);box-shadow:inset 0 2px 5px var(--shade);color:var(--dim);font-size:14px;font-weight:600;transition:transform .12s}
+.tick:active{transform:scale(.88)}.tick.on{background:radial-gradient(circle at 35% 25%,color-mix(in srgb,var(--c) 78%,white),var(--c) 65%);border-color:transparent;background-origin:border-box;color:#fff;box-shadow:0 0 20px color-mix(in srgb,var(--c) 50%,transparent)}.tick svg{stroke-width:3}
+.off{opacity:.45}
+.link{color:var(--dim);font-size:15px;text-align:left;display:block}
+#status{font-size:14px;color:var(--dim);margin-bottom:12px}#status:empty{display:none}
+</style>
+<div class="page">
+<header class="row"><div class="grow"><h1>Έξις</h1><p class="dim" id="sub"></p></div><button class="sq" data-a="new" aria-label="Νέα συνήθεια"><svg class="i" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></svg></button></header>
+<div class="tabs" id="tabs" role="group" aria-label="Προβολή"></div>
+<div id="status" role="status"></div>
+<main id="main"></main>
+</div>
+<style>
+dialog{border:0;padding:0;margin:auto auto 0;width:100%;max-width:560px;max-height:92%;border-radius:28px 28px 0 0;background:var(--card);color:var(--ink);overflow-y:auto;overscroll-behavior:contain}
+dialog::backdrop{background:#0008}
+#sheet{padding:18px 20px calc(28px + env(safe-area-inset-bottom))}
+.grid{display:block;width:100%;margin:16px 0}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center;font-size:13px}.cal button{border-radius:12px;font-size:15px}.cal .on{background:var(--c);color:#fff;font-weight:600}.cal .x{box-shadow:inset 0 0 0 2px var(--bad);color:var(--bad)}.cal .s{background:var(--line);color:var(--dim)}.cal .now{text-decoration:underline;text-underline-offset:4px;font-weight:700}.cal button:disabled{color:var(--dim);opacity:.45;cursor:default}
+.f{display:block;margin-top:18px;font-size:14px;color:var(--dim)}.f input{display:block;width:100%;margin-top:4px;padding:10px 0;border:0;border-bottom:1.5px solid var(--line);border-radius:0;background:none;font-size:17px;color:var(--ink);min-height:46px;outline-offset:0}.f input:focus{outline:0;border-color:var(--ink)}
+.op{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.op button{padding:0 14px;border-radius:22px;background:var(--soft);font-size:15px}.op [aria-pressed=true]{background:var(--main);color:var(--on)}
+.op.d{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}.op.d button{padding:0}
+.sw{display:grid;grid-template-columns:repeat(8,44px);justify-content:space-between;margin-top:6px}@media(max-width:410px){.sw{grid-template-columns:repeat(4,44px)}}.sw button{width:44px;display:grid;place-items:center}.sw i{width:28px;height:28px;border-radius:50%;background:var(--c)}.sw [aria-pressed=true] i{box-shadow:0 0 0 3px var(--card),0 0 0 5px var(--ink)}
+.go{display:block;width:100%;margin-top:26px;background:var(--main);color:var(--on);border-radius:18px;font-weight:600;min-height:50px}
+.acts{display:flex;gap:22px;margin-top:18px;font-weight:500}.bad{color:var(--bad)}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:14px;padding:4px 16px;display:flex;gap:14px;align-items:center;min-height:46px;width:max-content;max-width:calc(100% - 32px);z-index:5}#toast[hidden]{display:none}#toast button{flex:none;font-weight:700}
+</style>
+<dialog id="dlg"><div id="sheet"></div></dialog>
+<div id="toast" role="status" hidden></div>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const COL={red:'#bf5b45',gold:'#b3822c',green:'#65854b',teal:'#3a857d',blue:'#5279ad',violet:'#7f6bb0',pink:'#b45f80',brown:'#8d6a50'},CN={red:'Κεραμιδί',gold:'Μελί',green:'Λαδί',teal:'Πετρόλ',blue:'Μπλε',violet:'Βιολετί',pink:'Ροζ',brown:'Καφέ'};
+const col=h=>COL[h.color]||COL.red,svg=d=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+const CHK='M5 12.500l4.500 4.500L19 7.500',L='M15 5l-7 7 7 7',R='M9 5l7 7-7 7',X='M6 6l12 12M18 6L6 18';
+const DN=['Δευ','Τρί','Τετ','Πέμ','Παρ','Σάβ','Κυρ'],DL=['Δευτέρα','Τρίτη','Τετάρτη','Πέμπτη','Παρασκευή','Σάββατο','Κυριακή'];
+
+/* dates */
+const key=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const day=o=>{const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()+o);return d};
+const add=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x},from=k=>{const[a,b,c]=k.split('-').map(Number);return new Date(a,b-1,c,12)},wd=d=>(d.getDay()+6)%7;
+const fmt=(d,o)=>d.toLocaleDateString('el-GR',o);
+
+/* state */
+const ST={habits:{},logs:{}};let db=null,ready=false,mode='wait';
+const ui={sheet:null,view:'day',mon:0,sel:'',only:''};try{const v=localStorage.getItem('exis.view');if(['day','month','grid'].includes(v))ui.view=v}catch{}
+try{const c=JSON.parse(localStorage.getItem('ison.v1')||'null');if(c){ST.habits=c.habits||{};ST.logs=c.logs||{}}}catch{}
+const cache=()=>{try{localStorage.setItem('ison.v1',JSON.stringify(ST))}catch{status('Δεν αποθηκεύτηκε. Ο browser δεν επιτρέπει αποθήκευση εδώ.')}};
+const dirty={},busy={};
+const get=p=>{const[c,i]=p.split('/');return ST[c][i]};
+function save(p){cache();if(db){dirty[p]=1;pump(p)}}
+async function pump(p){if(busy[p])return;busy[p]=1;
+  while(dirty[p]){dirty[p]=0;const v=get(p);
+    try{if(v)await db.doc(p).set(JSON.parse(JSON.stringify(v)));else await db.doc(p).delete()}
+    catch{dirty[p]=1;status('Δεν αποθηκεύτηκε ακόμη. Ξαναδοκιμάζω, μην κλείσεις την εφαρμογή.');await new Promise(r=>setTimeout(r,5000));continue}
+    status('')}
+  busy[p]=0}
+const status=t=>{$('status').innerHTML=t?`${esc(t)}`:''};
+function guard(){if(ready)return true;toast('Περίμενε λίγο, φορτώνουν τα δεδομένα σου.');return false}
+
+/* log */
+const val=(h,k)=>ST.logs[h.id+'_'+k.slice(0,4)]?.d?.[k];
+function put(h,k,v){const i=h.id+'_'+k.slice(0,4),l=ST.logs[i]||(ST.logs[i]={h:h.id,d:{},n:{}});l.d??={};if(v===undefined||v===0)delete l.d[k];else l.d[k]=v;save('logs/'+i)}
+const memo=(h,k)=>ST.logs[h.id+'_'+k.slice(0,4)]?.n?.[k]||'';
+const tgt=h=>h.kind==='quit'?1:Math.max(1,h.target||1);
+const done=(h,k)=>{const v=val(h,k);return typeof v==='number'&&v>=tgt(h)};
+const frac=(h,k)=>{const v=val(h,k);return typeof v==='number'?Math.min(1,v/tgt(h)):0};
+const list=()=>Object.entries(ST.habits).map(([id,h])=>({...h,id})).sort((a,b)=>(a.order??0)-(b.order??0)||(a.created||'').localeCompare(b.created||''));
+const act=()=>list().filter(h=>!h.archived);
+const weekN=(h,d)=>{const m=add(d,-wd(d));let c=0;for(let i=0;i<7;i++)if(done(h,key(add(m,i))))c++;return c};
+const due=(h,d)=>{if(h.freq==='days')return(h.days||[]).includes(wd(d));if(h.freq==='week')return done(h,key(d))||weekN(h,d)<(h.n||1);return true};
+function first(h){let f=h.created||key(day(0));for(const l of Object.values(ST.logs))if(l.h===h.id)for(const k in l.d)if(k<f)f=k;return from(f)}
+function stats(h){
+  const s=first(h),t=day(0),tk=key(t);let str=0,cur=0,best=0,tot=0;
+  if(h.freq==='week'){let m=add(s,-wd(s));const tm=key(add(t,-wd(t)));
+    for(;key(m)<=tm;m=add(m,7)){let c=0,sk=0;for(let i=0;i<7;i++){const k=key(add(m,i));if(done(h,k)){c++;tot++}else if(val(h,k)==='s')sk++}
+      const ok=c>=(h.n||1),now=key(m)===tm;if(ok)cur++;else if(!now&&!sk)cur=0;best=Math.max(best,cur);
+      if(!now&&!sk||ok)str=str*.78+.22*Math.min(1,c/(h.n||1))}}
+  else for(let d=s;key(d)<=tk;d=add(d,1)){const k=key(d),v=val(h,k),dn=done(h,k);if(dn)tot++;if(v==='s'||(!due(h,d)&&!dn))continue;
+      if(k===tk&&!dn&&v!=='x')continue;if(dn)cur++;else cur=0;best=Math.max(best,cur);const a=h.freq==='days'?.09:.052;str=str*(1-a)+a*frac(h,k)}
+  return{str:Math.round(str*100),cur,best,tot}}
+const unit=(h,n)=>h.freq==='week'?(n===1?'εβδομάδα':'εβδομάδες'):(n===1?'μέρα':'μέρες');
+const ago=ms=>{const m=Math.max(0,Math.floor((Date.now()-ms)/6e4)),d=Math.floor(m/1440),h=Math.floor(m/60)%24;return d?`${d} ${d===1?'μέρα':'μέρες'} και ${h} ώ.`:`${h} ώ. και ${m%60} λ.`};
+
+
+/* list */
+const H=id=>ST.habits[id]&&{...ST.habits[id],id};
+const pr=o=>`aria-pressed="${!!o}"`;
+const mark=(h,k)=>done(h,k)?'on':val(h,k)==='x'?'x':val(h,k)==='s'?'s':'';
+function btn(h,k){const v=val(h,k),on=done(h,k),T=tgt(h),n=typeof v==='number'?v:0;return`<button class="tick${on?' on':''}" data-a="tick" data-k="${k}" data-id="${esc(h.id)}" aria-pressed="${on}" aria-label="${esc(h.name)}${T>1?`, ${n} από ${T}`:''}">${on?svg(CHK):v==='x'?svg(X):v==='s'?svg('M9 6v12M15 6v12'):T>1?`${n}/${T}`:''}</button>`}
+function row(h,d){const k=key(d),is=due(h,d)||val(h,k)!==undefined;
+  return`<div class="hab${is?'':' off'}" style="--c:${col(h)}"><button class="open" data-a="open" data-id="${esc(h.id)}"><span class="nm">${esc(h.name)}</span><span class="wk" aria-hidden="true">${[6,5,4,3,2,1,0].map(i=>`<i class="${mark(h,key(add(d,-i)))}"></i>`).join('')}</span></button>${btn(h,k)}</div>`}
+const tally=(hs,d)=>{const k=key(d),du=hs.filter(h=>due(h,d)&&val(h,k)!=='s'&&(k>=key(first(h))));return[du.filter(h=>done(h,k)).length,du.length,du.length?du.reduce((a,h)=>a+frac(h,k),0)/du.length:0]};
+function rows(hs,d){const G={};hs.forEach(h=>(G[h.cat||'']??=[]).push(h));const ks=Object.keys(G);return ks.map(c=>(c||ks.length>1?`<p class="cat">${esc(c)||'Άλλα'}</p>`:'')+G[c].map(h=>row(h,d)).join('')).join('')}
+const long=d=>fmt(d,{weekday:'long',day:'numeric',month:'long'});
+const VW={
+ day:hs=>rows(hs,day(0)),
+ month(hs){const t=day(0),tk=key(t),m=new Date(t.getFullYear(),t.getMonth()+ui.mon,1,12),n=new Date(m.getFullYear(),m.getMonth()+1,0).getDate();if(!hs.some(h=>h.id===ui.only))ui.only='';
+  const one=hs.find(h=>h.id===ui.only),use=one?[one]:hs;if(!ui.sel||ui.sel.slice(0,7)!==key(m).slice(0,7))ui.sel=ui.mon?key(add(m,n-1)):tk;
+  let c=DN.map(d=>`<span class="dim">${d}</span>`).join('')+'<span></span>'.repeat(wd(m));
+  for(let i=0;i<n;i++){const d=add(m,i),k=key(d),fut=k>tk,[a,b,p]=fut?[0,0,0]:tally(use,d),q=one&&mark(one,k);c+=`<button data-a="sel" data-k="${k}" ${fut?'disabled':''} style="--p:${p===1?100:p?12+50*p:0}" class="${p===1?'hi full':''}${q==='x'?' x':''}${k===ui.sel?' sel':''}" aria-label="${long(d)}${fut?'':`, ${a} από ${b}`}">${i+1}</button>`}
+  const d=from(ui.sel);
+  return`<div class="pickh" role="group" aria-label="Συνήθεια"><button data-a="only" data-id="" ${pr(!one)}>Όλες</button>${hs.map(h=>`<button data-a="only" data-id="${esc(h.id)}" ${pr(h===one)}>${esc(h.name)}</button>`).join('')}</div>
+  <div class="card" style="--c:${one?col(one):'light-dark(#5e7a50,#66844f)'}"><div class="row"><button class="sq" data-a="vmon" data-v="-1" aria-label="Προηγούμενος μήνας">${svg(L)}</button><span class="grow" style="text-align:center;font-weight:600">${fmt(m,{month:'long',year:'numeric'})}</span><button class="sq" data-a="vmon" data-v="1" aria-label="Επόμενος μήνας" ${ui.mon?'':'style="visibility:hidden"'}>${svg(R)}</button></div><div class="mon">${c}</div></div>
+  <p style="margin:22px 4px 10px;font-weight:600">${ui.sel===tk?'Σήμερα':long(d)}</p>${use.map(h=>row(h,d)).join('')}`},
+ grid:hs=>hs.map(h=>`<div class="card" style="--c:${col(h)}"><div class="gt"><button class="open" style="padding:0" data-a="open" data-id="${esc(h.id)}"><span class="nm">${esc(h.name)}</span><span class="dim small">${(x=>`${x.cur} ${unit(h,x.cur)} σερί`)(stats(h))}</span></button>${btn(h,key(day(0)))}</div>${grid(h)}</div>`).join('')
+};
+function render(){const hs=act(),t=day(0),[a,b]=tally(hs,t),ar=list().filter(h=>h.archived),px=document.querySelector('.pickh')?.scrollLeft||0;
+  $('sub').textContent=long(t)+(b?`, ${a} από ${b}`:'');
+  $('tabs').innerHTML=[['day','Σήμερα'],['month','Μήνας'],['grid','Πλέγμα']].map(([v,n])=>`<button data-a="view" data-v="${v}" ${pr(ui.view===v)}>${n}</button>`).join('');
+  $('main').innerHTML=(hs.length?VW[ui.view](hs):ready?'<p class="dim">Πάτα το + για να προσθέσεις την πρώτη σου συνήθεια, ή διάλεξε:</p><div class="op">'+SUG.map((x,i)=>`<button data-a="quick" data-v="${i}">${x[0]}</button>`).join('')+'</div>':'<p class="dim">Φόρτωση…</p>')
+   +(hs.length?'<button class="link" data-a="bell" style="margin-top:20px">Υπενθυμίσεις</button>':'')+(ar.length?'<button class="link" data-a="archive">Αρχείο</button>':'')+'<button class="link" data-a="backup">Αντίγραφο ασφαλείας</button>';
+  const p=document.querySelector('.pickh');if(p)p.scrollLeft=px}
+
+/* sheets */
+const top=t=>`<div class="row"><h2 class="grow">${t}</h2><button class="sq" data-a="close" aria-label="Κλείσιμο">${svg(X)}</button></div>`;
+function sheet(s,keep){ui.sheet=s;if(!s){if($('dlg').open)$('dlg').close();return}const y=$('dlg').scrollTop;$('sheet').innerHTML=SH[s.t](s);if(!$('dlg').open)$('dlg').showModal();$('dlg').scrollTop=keep?y:0}
+function grid(h){const n=26,cs=14,t=day(0),m=add(t,-wd(t)-7*(n-1));let o='';for(let w=0;w<n;w++)for(let r=0;r<7;r++){const k=key(add(m,w*7+r));if(k>key(t))break;const v=val(h,k),p=frac(h,k),x=w*cs,y=r*cs;
+  o+=v==='x'?`<rect x="${x+1}" y="${y+1}" width="9" height="9" rx="2.500" fill="none" stroke="var(--bad)" stroke-width="2"/>`:`<rect x="${x}" y="${y}" width="11" height="11" rx="3" fill="${p?'var(--c)':'var(--line)'}" opacity="${p?.35+.65*p:1}"/>`}
+  return`<svg class="grid" viewBox="0 0 ${n*cs-3} 95" role="img" aria-label="Οι τελευταίοι έξι μήνες">${o}</svg>`}
+const op=(k,v,t,on)=>`<button type="button" data-a="set" data-f="${k}" data-v="${esc(v)}" ${pr(on)}>${esc(t)}</button>`;
+const SUG=[['Χωρίς καφεΐνη','Κόβω','brown',{kind:'quit'}],['Χωρίς ζάχαρη','Κόβω','pink',{kind:'quit'}],['Μείγμα με βασιλικό πολτό','Διατροφή','gold',{time:'10:15'}],['Τσάι από βότανα','Διατροφή','green'],['Νερό','Διατροφή','blue',{target:8}],['Προπόνηση','Σώμα','red',{freq:'week',n:3}],['Μελέτη λύρας','Μουσική','violet',{freq:'week',n:1}],['Ύπνος πριν τις 12','Σώμα','teal']];
+const SH={
+ open(s){const h=H(s.id);if(!h)return top('Διαγράφηκε');const x=stats(h),t=day(0),m=new Date(t.getFullYear(),t.getMonth()+(s.m||0),1,12),n=new Date(m.getFullYear(),m.getMonth()+1,0).getDate(),tk=key(t);
+  let c=DN.map(d=>`<span class="dim">${d}</span>`).join('')+'<span></span>'.repeat(wd(m));for(let i=0;i<n;i++){const k=key(add(m,i)),q=mark(h,k);c+=`<button data-a="cal" data-k="${k}" ${k>tk?'disabled':''} class="${q}${k===tk?' now':''}" aria-label="${i+1}: ${{on:'έγινε',x:'έσπασα',s:'παύση'}[q]||'κενό'}">${i+1}</button>`}
+  return`<div style="--c:${col(h)}">${top(esc(h.name))}<p class="dim">${x.cur} ${unit(h,x.cur)} σερί, καλύτερο ${x.best}</p>${grid(h)}
+  <div class="row"><button class="sq" data-a="mon" data-v="-1" aria-label="Προηγούμενος μήνας">${svg(L)}</button><span class="grow" style="text-align:center;font-weight:600">${fmt(m,{month:'long',year:'numeric'})}</span><button class="sq" data-a="mon" data-v="1" aria-label="Επόμενος μήνας" ${s.m?'':'style="visibility:hidden"'}>${svg(R)}</button></div>
+  <div class="cal">${c}</div><p class="dim small" style="margin-top:10px">Πάτα μια μέρα: έγινε${h.kind==='quit'?', έσπασα':''}, παύση, κενό. Η παύση δεν χαλάει το σερί.</p>
+  <div class="acts"><button data-a="edit">Επεξεργασία</button><button data-a="arch">Αρχείο</button><button class="bad" data-a="del">${s.sure?'Σίγουρα;':'Διαγραφή'}</button></div></div>`},
+ edit(s){const f=s.f,cs=[...new Set([...act().map(h=>h.cat),'Διατροφή','Κόβω','Σώμα','Μουσική'])].filter(Boolean),have=new Set(list().map(h=>h.name)),sg=SUG.map((x,i)=>[x,i]).filter(([x])=>!have.has(x[0]));
+  return`<form>${top(s.id?'Επεξεργασία':'Νέα συνήθεια')}
+  <label class="f">Όνομα<input id="f-name" data-f="name" value="${esc(f.name)}" maxlength="60" autocomplete="off"></label>
+  ${s.id||f.name||!sg.length?'':`<div class="op">${sg.map(([x,i])=>`<button type="button" data-a="sug" data-v="${i}">${x[0]}</button>`).join('')}</div>`}
+  <div class="op">${op('kind','do','Το κάνω',f.kind!=='quit')}${op('kind','quit','Το κόβω',f.kind==='quit')}</div>
+  <label class="f">Κατηγορία<input id="f-cat" data-f="cat" value="${esc(f.cat)}" maxlength="30" autocomplete="off"></label><div class="op">${cs.map(c=>op('cat',c,c,f.cat===c)).join('')}</div>
+  <div class="f">Πόσο συχνά</div><div class="op">${op('freq','daily','Κάθε μέρα',(f.freq||'daily')==='daily')}${op('freq','days','Ορισμένες μέρες',f.freq==='days')}${op('freq','week','Φορές την εβδομάδα',f.freq==='week')}</div>
+  ${f.freq==='days'?`<div class="op d">${DN.map((d,i)=>`<button type="button" data-a="fday" data-v="${i}" ${pr((f.days||[]).includes(i))} aria-label="${DL[i]}">${d}</button>`).join('')}</div>`:f.freq==='week'?`<div class="op d">${[1,2,3,4,5,6,7].map(i=>op('n',i,i,(f.n||1)==i)).join('')}</div>`:''}
+  ${f.kind==='quit'?'':`<label class="f">Φορές τη μέρα<input id="f-target" type="number" inputmode="numeric" min="1" max="99" data-f="target" value="${esc(f.target||1)}"></label>`}
+  <label class="f">Ώρα υπενθύμισης<input id="f-time" type="time" data-f="time" value="${esc(f.time)}"></label>
+  <div class="f">Χρώμα</div><div class="sw">${Object.keys(COL).map(c=>`<button type="button" style="--c:${COL[c]}" data-a="set" data-f="color" data-v="${c}" ${pr(f.color===c)} aria-label="${CN[c]}"><i></i></button>`).join('')}</div>
+  <button class="go" type="submit">Αποθήκευση</button>${s.id?'<div class="acts"><button type="button" data-a="move" data-v="-1">Πιο πάνω</button><button type="button" data-a="move" data-v="1">Πιο κάτω</button></div>':''}</form>`},
+ bell(){const hs=act().filter(h=>h.time);return top('Υπενθυμίσεις')+(hs.length?`<p id="rem" style="margin-top:6px">${hs.map(h=>`${esc(h.time)} ${esc(h.name)}`).join('<br>')}</p><p class="dim" style="margin-top:14px">Χτυπάνε από τις Υπενθυμίσεις του iPhone. Όταν αλλάξεις ώρα ή προσθέσεις συνήθεια, αντίγραψε το μήνυμα και στείλ’ το στον Claude για να τις ενημερώσει.</p><button class="go" data-a="copy">Αντιγραφή μηνύματος</button>`:'<p class="dim">Καμία συνήθεια δεν έχει ώρα. Άνοιξε μία, πάτα Επεξεργασία και βάλε ώρα υπενθύμισης.</p>')},
+ backup(){return top('Αντίγραφο ασφαλείας')+'<p class="dim">Τα δεδομένα σου υπάρχουν μόνο σε αυτό το κινητό. Αν σβήσεις το εικονίδιο, χάνονται. Κράτα πού και πού ένα αντίγραφο στα Αρχεία.</p><button class="go" data-a="exp">Αποθήκευση αντιγράφου</button><label class="f">Επαναφορά από αντίγραφο<input id="imp" type="file" accept=".json,application/json"></label>'},
+ archive(){return top('Αρχείο')+(list().filter(h=>h.archived).map(h=>`<div class="row"><span class="grow">${esc(h.name)}</span><button data-a="unarch" data-id="${esc(h.id)}">Επαναφορά</button></div>`).join('')||'<p class="dim">Άδειο.</p>')}
+};
+const fq=h=>h.freq==='days'?(h.days||[]).map(i=>DL[i]).join(', '):h.freq==='week'?`${h.n||1} φορές την εβδομάδα`:'κάθε μέρα';
+let tT;function toast(t,undo){const e=$('toast');e.innerHTML=`<span>${esc(t)}</span>${undo?'<button id="undo">Αναίρεση</button>':''}`;(ui.sheet?$('dlg'):document.body).append(e);e.hidden=false;clearTimeout(tT);tT=setTimeout(()=>e.hidden=true,undo?7000:3500);if(undo)$('undo').onclick=()=>{undo();e.hidden=true;render()}}
+function upd(id,p){ST.habits[id]={...ST.habits[id],...p};save('habits/'+id)}
+
+/* actions */
+const A={
+ backup(){sheet({t:'backup'})},
+ quick(b){const x=SUG[b.dataset.v],id='h'+Date.now().toString(36)+b.dataset.v;ST.habits[id]={kind:'do',freq:'daily',target:1,time:'',name:x[0],cat:x[1],color:x[2],...x[3],created:key(day(0)),order:1};save('habits/'+id);render()},
+ async exp(){const n='exis-'+key(day(0))+'.json',f=new File([JSON.stringify(ST)],n,{type:'application/json'});if(navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]})}catch{}return}const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9e3)},
+ view(b){ui.view=b.dataset.v;try{localStorage.setItem('exis.view',ui.view)}catch{}render()},
+ sel(b){ui.sel=b.dataset.k;render()},only(b){ui.only=b.dataset.id;render()},vmon(b){ui.mon=Math.min(0,ui.mon+ +b.dataset.v);ui.sel='';render()},
+ close(){sheet(null)},bell(){sheet({t:'bell'})},archive(){sheet({t:'archive'})},
+ new(){if(guard())sheet({t:'edit',f:{name:'',cat:'',kind:'do',color:Object.keys(COL)[act().length%8],freq:'daily',target:1,time:''}})},
+ sug(b){const x=SUG[b.dataset.v];Object.assign(ui.sheet.f,{name:x[0],cat:x[1],color:x[2]},x[3]);sheet(ui.sheet,true)},
+ tick(b){if(!guard())return;const h=H(b.dataset.id),k=b.dataset.k,v=val(h,k),n=typeof v==='number'?v:0;put(h,k,n>=tgt(h)?0:n+1);render()},
+ open(b){sheet({t:'open',id:b.dataset.id,m:0})},mon(b){ui.sheet.m=Math.min(0,ui.sheet.m+ +b.dataset.v);sheet(ui.sheet,true)},
+ cal(b){if(!guard())return;const h=H(ui.sheet.id),k=b.dataset.k,v=val(h,k);put(h,k,done(h,k)?(h.kind==='quit'?'x':'s'):v==='x'?'s':v==='s'?0:tgt(h));sheet(ui.sheet,true);render()},
+ edit(){if(!guard())return;const h=H(ui.sheet.id);sheet({t:'edit',id:h.id,was:h.time,f:{...h}})},
+ set(b){const k=b.dataset.f;ui.sheet.f[k]=k==='n'?+b.dataset.v:b.dataset.v;sheet(ui.sheet,true)},
+ fday(b){const f=ui.sheet.f,i=+b.dataset.v,d=f.days||[];f.days=d.includes(i)?d.filter(x=>x!==i):[...d,i].sort();sheet(ui.sheet,true)},
+ move(b){if(!guard())return;const hs=act(),i=hs.findIndex(h=>h.id===ui.sheet.id),j=i+ +b.dataset.v;if(j<0||j>=hs.length)return toast('Είναι ήδη στην άκρη.');[hs[i],hs[j]]=[hs[j],hs[i]];hs.forEach((h,n)=>{if(h.order!==n+1)upd(h.id,{order:n+1})});ui.sheet.f.order=j+1;render();toast('Μετακινήθηκε.')},
+ arch(){if(!guard())return;const id=ui.sheet.id;upd(id,{archived:true});sheet(null);render();toast('Μπήκε στο αρχείο.',()=>upd(id,{archived:false}))},
+ unarch(b){if(!guard())return;upd(b.dataset.id,{archived:false});sheet(null);render()},
+ del(){if(!guard())return;if(!ui.sheet.sure){ui.sheet.sure=1;return sheet(ui.sheet,true)}const id=ui.sheet.id,h=ST.habits[id],ls=Object.entries(ST.logs).filter(([,l])=>l.h===id);delete ST.habits[id];save('habits/'+id);ls.forEach(([i])=>{delete ST.logs[i];save('logs/'+i)});sheet(null);render();toast('Διαγράφηκε.',()=>{ST.habits[id]=h;save('habits/'+id);ls.forEach(([i,l])=>{ST.logs[i]=l;save('logs/'+i)})})},
+ async copy(){const t='Ενημέρωσε τις επαναλαμβανόμενες υπενθυμίσεις στο κινητό μου για την Έξις, χωρίς διπλές:\n'+act().filter(h=>h.time).map(h=>`- ${h.name}: ${h.time}, ${fq(h)}`).join('\n');try{await navigator.clipboard.writeText(t);toast('Αντιγράφηκε.')}catch{const r=document.createRange();r.selectNodeContents($('rem'));getSelection().removeAllRanges();getSelection().addRange(r);toast('Δεν έγινε αντιγραφή. Το κείμενο είναι επιλεγμένο.')}}
+};
+document.addEventListener('click',e=>{if(e.target===$('dlg'))return sheet(null);const b=e.target.closest('[data-a]');if(b)A[b.dataset.a](b)});
+document.addEventListener('input',e=>{const f=e.target.dataset?.f;if(f&&ui.sheet?.f)ui.sheet.f[f]=e.target.value});
+document.addEventListener('submit',e=>{e.preventDefault();if(!guard())return;const s=ui.sheet,f={...s.f};delete f.id;f.name=(f.name||'').trim();f.cat=(f.cat||'').trim();if(!f.name){toast('Γράψε ένα όνομα.');$('f-name').focus();return}if(f.freq==='days'&&!f.days?.length)return toast('Διάλεξε τουλάχιστον μία μέρα.');
+  f.target=f.kind==='quit'?1:Math.min(99,Math.max(1,parseInt(f.target)||1));
+  if(s.id)upd(s.id,f);else{const id='h'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);ST.habits[id]={...f,created:key(day(0)),order:Math.max(0,...list().map(h=>h.order||0))+1};save('habits/'+id)}
+  sheet(null);render();if(f.time&&f.time!==(s.was||''))toast('Αποθηκεύτηκε. Για την υπενθύμιση, πάτα Υπενθυμίσεις στο τέλος της λίστας.')});
+$('dlg').addEventListener('close',()=>{ui.sheet=null;document.body.append($('toast'))});
+document.addEventListener('change',async e=>{if(e.target.id!=='imp')return;try{const d=JSON.parse(await e.target.files[0].text()),ok=o=>o&&typeof o==='object'&&!Array.isArray(o)&&Object.values(o).every(v=>v&&typeof v==='object');if(!ok(d.habits)||!ok(d.logs))throw 0;const was=JSON.stringify(ST);ST.habits=d.habits;ST.logs=d.logs;cache();sheet(null);render();toast('Έγινε επαναφορά.',()=>{Object.assign(ST,JSON.parse(was));cache()})}catch{toast('Αυτό το αρχείο δεν είναι αντίγραφο της Έξις.')}});
+let last=key(day(0));const beat=()=>{if(key(day(0))!==last){last=key(day(0));render()}};setInterval(beat,30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)beat()});
+
+ready=true;render();
+navigator.storage?.persist?.().catch(()=>{});
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
