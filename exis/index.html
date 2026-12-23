@@ -46,7 +46,7 @@ header{margin-bottom:22px}
 .wk em{font-style:normal;font-size:13px;line-height:12px;color:var(--dim);margin-left:6px}
 .wcard .open{display:block;padding:0 0 8px;min-height:32px;width:100%}.wdays{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}.wdays button{border-radius:14px;background:var(--soft);padding:7px 0;line-height:1.25;min-height:52px}.wdays span{display:block;font-size:13px;color:var(--dim)}.wdays b{font-weight:600}.wdays .on{background:var(--c);color:#fff}.wdays .on span{color:#fff}.wdays .x{background:none;box-shadow:inset 0 0 0 2px var(--bad);color:var(--bad)}.wdays .s{background:var(--line)}.wdays .r{background:none;border:1.5px dashed var(--line);color:var(--dim)}.wk .r{background:none;box-shadow:inset 0 0 0 1.5px var(--line)}.cal .r{color:var(--dim);opacity:.6}.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}.cb{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin:8px 0}.cb i{display:block;height:100%;border-radius:4px;background:var(--c)}.wdays .now{outline:2px solid var(--ink);outline-offset:1px}.wdays button:disabled{opacity:.4;cursor:default}
 .pickh[hidden]{display:none}
-.off{opacity:.45}
+.off{opacity:.62}html:has(dialog[open]){overflow:hidden}.wk .p,.wdays .p,.cal .p{background:color-mix(in srgb,var(--c) 38%,var(--card))}
 .link{color:var(--dim);font-size:15px;text-align:left;display:block}
 #status{font-size:14px;color:var(--dim);margin-bottom:12px}#status:empty{display:none}
 </style>
@@ -89,8 +89,8 @@ const fmt=(d,o)=>d.toLocaleDateString('el-GR',o);
 /* state */
 const ST={habits:{},logs:{}};let db=null,ready=false,mode='wait';
 const ui={sheet:null,view:'day',cat:'',wk:0,mon:0,sel:'',only:''};try{const v=localStorage.getItem('exis.view');if(['day','week','month','grid'].includes(v))ui.view=v}catch{}
-try{const c=JSON.parse(localStorage.getItem('ison.v1')||'null');if(c){ST.habits=c.habits||{};ST.logs=c.logs||{}}}catch{}
-const cache=()=>{try{localStorage.setItem('ison.v1',JSON.stringify(ST))}catch{status('Δεν αποθηκεύτηκε. Ο browser δεν επιτρέπει αποθήκευση εδώ.')}};
+try{const c=(t=>{try{return JSON.parse(t)}catch{localStorage.setItem('ison.broken',t);return null}})(localStorage.getItem('ison.v1')||'null');if(c){ST.habits=c.habits||{};ST.logs=c.logs||{}}}catch{}
+const cache=()=>{FC={};try{localStorage.setItem('ison.v1',JSON.stringify(ST))}catch{status('Δεν αποθηκεύτηκε. Ο browser δεν επιτρέπει αποθήκευση εδώ.')}};
 const dirty={},busy={};
 const get=p=>{const[c,i]=p.split('/');return ST[c][i]};
 function save(p){cache();if(db){dirty[p]=1;pump(p)}}
@@ -109,10 +109,10 @@ const raw=(h,k)=>ST.logs[h.id+'_'+k.slice(0,4)]?.d?.[k],live=(h,k)=>k>=(h.create
 const val=(h,k)=>{const v=raw(h,k);return v===undefined&&h.kind==='quit'&&live(h,k)?1:v};
 function put(h,k,v){const i=h.id+'_'+k.slice(0,4),l=ST.logs[i]||(ST.logs[i]={h:h.id,d:{},n:{}});l.d??={};if(v===undefined||v===0)delete l.d[k];else l.d[k]=v;save('logs/'+i)}
 const memo=(h,k)=>ST.logs[h.id+'_'+k.slice(0,4)]?.n?.[k]||'';
-const tgt=h=>h.kind==='quit'?1:Math.max(1,h.target||1);
-const done=(h,k)=>{const v=val(h,k);return h.kind==='less'?live(h,k)&&(v===undefined||typeof v==='number'&&v<=tgt(h)):typeof v==='number'&&v>=tgt(h)};
-const frac=(h,k)=>{const v=val(h,k);return h.kind==='less'?+done(h,k):typeof v==='number'?Math.min(1,v/tgt(h)):0};
-const mark=(h,k)=>{const v=val(h,k);return done(h,k)?'on':v==='x'||h.kind==='less'&&v>tgt(h)?'x':v==='s'?'s':h.freq==='cycle'&&!cyc(h,from(k)).day?'r':''};
+const tgt=(h,k)=>{if(h.kind==='quit')return 1;let n=h.target||1;if(k&&h.th)for(const[d,t]of h.th)if(d<=k)n=t;return Math.max(1,n)};
+const done=(h,k)=>{const v=val(h,k);return h.kind==='less'?live(h,k)&&(v===undefined||typeof v==='number'&&v<=tgt(h,k)):typeof v==='number'&&v>=tgt(h,k)};
+const frac=(h,k)=>{const v=val(h,k);return h.kind==='less'?+done(h,k):typeof v==='number'?Math.min(1,v/tgt(h,k)):0};
+const mark=(h,k)=>{const v=val(h,k);return done(h,k)?'on':v==='x'||h.kind==='less'&&v>tgt(h,k)?'x':v==='s'?'s':typeof v==='number'&&v>0?'p':h.freq==='cycle'&&!cyc(h,from(k)).day?'r':''};
 const list=()=>Object.entries(ST.habits).map(([id,h])=>({...h,id})).sort((a,b)=>(a.order??0)-(b.order??0)||(a.created||'').localeCompare(b.created||''));
 const act=()=>list().filter(h=>!h.archived);
 const weekN=(h,d)=>{const m=add(d,-wd(d));let c=0;for(let i=0;i<7;i++)if(done(h,key(add(m,i))))c++;return c};
@@ -120,7 +120,8 @@ const weekN=(h,d)=>{const m=add(d,-wd(d));let c=0;for(let i=0;i<7;i++)if(done(h,
 const cyc=(h,d)=>{if(h.freq!=='cycle')return null;const on=h.on||1,off=h.off||0,n=Math.round((from(key(d))-from(h.start||h.created))/864e5);if(n<0)return{wait:-n};const i=n%(on+off);return i<on?{day:i+1,on,left:on-i-1,round:Math.floor(n/(on+off))+1}:{rest:i-on+1,off,wait:on+off-i}};
 const phase=(h,d)=>{const c=cyc(h,d);return!c?'':c.day?`Μέρα ${c.day} από ${c.on}`:`${c.rest?'Διάλειμμα, ξαναρχίζει':'Ξεκινά'} ${c.wait===1?'αύριο':`σε ${c.wait} μέρες`}`};
 const due=(h,d)=>{if(h.freq==='cycle')return!!cyc(h,d).day;if(h.freq==='days')return(h.days||[]).includes(wd(d));if(h.freq==='week')return done(h,key(d))||weekN(h,d)<(h.n||1);return true};
-function first(h){let f=h.created||key(day(0));for(const l of Object.values(ST.logs))if(l.h===h.id)for(const k in l.d)if(k<f)f=k;return from(f)}
+let FC={};function first(h){if(FC[h.id])return FC[h.id];return FC[h.id]=first0(h)}
+function first0(h){let f=h.created||key(day(0));for(const l of Object.values(ST.logs))if(l.h===h.id)for(const k in l.d)if(k<f)f=k;return from(f)}
 function stats(h){
   const s=first(h),t=day(0),tk=key(t);let str=0,cur=0,best=0,tot=0;
   if(h.freq==='week'){let m=add(s,-wd(s));const tm=key(add(t,-wd(t)));
@@ -142,22 +143,26 @@ function tidy(){let c=0;for(const h of Object.values(ST.habits))if(h.cat==='Κό
 const H=id=>ST.habits[id]&&{...ST.habits[id],id};
 const pr=o=>`aria-pressed="${!!o}"`;
 
-function btn(h,k){const v=val(h,k),m=mark(h,k),T=tgt(h),n=typeof v==='number'?v:0,q=h.kind,A=(c,t,l)=>`<button class="tick ${c}" data-a="tick" data-k="${k}" data-id="${esc(h.id)}" ${q==='do'?pr(m==='on'):''} aria-label="${esc(h.name)}, ${l}">${t}</button>`;
+function btn(h,k){const v=val(h,k),m=mark(h,k),T=tgt(h,k),n=typeof v==='number'?v:0,q=h.kind,A=(c,t,l)=>`<button class="tick ${c}" data-a="tick" data-k="${k}" data-id="${esc(h.id)}" ${q==='do'?pr(m==='on'):''} aria-label="${esc(h.name)}, ${l}">${t}</button>`;
   if(m==='s')return A('',svg('M9 6v12M15 6v12'),'παύση');
-  if(q==='quit')return m==='x'?A('slip',svg(X),'έσπασα'):m==='on'?A('clean',k===key(day(0))?stats(h).cur:svg(CHK),'καθαρή μέρα'):A('','','κενό');
+  if(q==='quit')return m==='x'?A('slip',svg(X),'έσπασα'):m==='on'?A('clean',svg(CHK),'καθαρή μέρα'):A('','','κενό');
   if(q==='less')return A(m==='x'?'slip':'clean',v==='x'?svg(X):`${n}/${T}`,`${n} από ${T} το πολύ`);
   return m==='on'?A('on',svg(CHK),'έγινε'):A('',T>1?`${n}/${T}`:'',T>1?`${n} από ${T}`:'δεν έγινε')}
+const note=(h,d)=>{const k=key(d);if(h.freq==='cycle')return phase(h,d).replace('Διάλειμμα, ξαναρχίζει','Ξανά');
+  if(h.freq==='week'&&(h.kind||'do')==='do')return`${weekN(h,d)} από ${h.n||1} την εβδομάδα`;
+  if(h.kind==='quit'&&k===key(day(0))){if(mark(h,k)==='x')return'Ξανά από αύριο';const n=stats(h).cur;return n===1?'1 μέρα καθαρή':`${n} μέρες καθαρές`}
+  return esc(h.cat||'')};
 function row(h,d){const k=key(d),is=due(h,d)||val(h,k)!==undefined;
-  return`<div class="hab${is?'':' off'}" style="--c:${col(h)}"><button class="open" data-a="open" data-id="${esc(h.id)}"><span class="nm">${esc(h.name)}</span><span class="wk" aria-hidden="true">${[6,5,4,3,2,1,0].map(i=>`<i class="${mark(h,key(add(d,-i)))}"></i>`).join('')}${h.cat||h.freq==='cycle'?`<em>${phase(h,d).replace('Διάλειμμα, ξαναρχίζει','Ξανά')||esc(h.cat)}</em>`:''}</span></button>${btn(h,k)}</div>`}
-const tally=(hs,d)=>{const k=key(d),du=hs.filter(h=>due(h,d)&&val(h,k)!=='s'&&(k>=key(first(h))));return[du.filter(h=>done(h,k)).length,du.length,du.length?du.reduce((a,h)=>a+frac(h,k),0)/du.length:0]};
+  return`<div class="hab${is?'':' off'}" style="--c:${col(h)}"><button class="open" data-a="open" data-id="${esc(h.id)}"><span class="nm">${esc(h.name)}</span><span class="wk" aria-hidden="true">${[6,5,4,3,2,1,0].map(i=>`<i class="${mark(h,key(add(d,-i)))}"></i>`).join('')}${(x=>x?`<em>${x}</em>`:'')(note(h,d))}</span></button>${btn(h,k)}</div>`}
+const tally=(hs,d)=>{const k=key(d),du=hs.filter(h=>(h.freq!=='week'||done(h,k))&&due(h,d)&&val(h,k)!=='s'&&(k>=key(first(h))));return[du.filter(h=>done(h,k)).length,du.length,du.length?du.reduce((a,h)=>a+frac(h,k),0)/du.length:0]};
 function rows(hs,d){const rs=hs.filter(h=>h.freq==='cycle'&&!cyc(h,d).day&&raw(h,key(d))===undefined);hs=hs.filter(h=>!rs.includes(h));return KIND.map(([k,t])=>{const a=hs.filter(h=>(h.kind||'do')===k);return a.length?`<p class="cat">${t}</p>`+a.map(h=>row(h,d)).join(''):''}).join('')+(rs.length?'<p class="cat">Σε διάλειμμα</p>'+rs.map(h=>row(h,d)).join(''):'')}
-const avg=(hs,m,to)=>{let a=0,n=0;for(let d=m;key(d)<=to&&d.getMonth()===m.getMonth();d=add(d,1)){const[,b,p]=tally(hs,d);if(b){a+=p;n++}}return[n?Math.round(a/n*100):0,n]};
+const avg=(hs,m,to)=>{hs=hs.filter(h=>h.freq!=='week');let a=0,n=0;for(let d=m;key(d)<=to&&d.getMonth()===m.getMonth();d=add(d,1)){const[,b,p]=tally(hs,d);if(b){a+=p;n++}}return[n?Math.round(a/n*100):0,n]};
 const long=d=>fmt(d,{weekday:'long',day:'numeric',month:'long'});
 const none='<p class="dim">Δεν υπάρχει ακόμη συνήθεια εδώ. Πάτα το + πάνω δεξιά.</p>';
 const VW={
  day:hs=>rows(hs,day(0))||none,
  week(hs){const t=day(0),tk=key(t),m=add(t,-wd(t)+7*ui.wk),ds=[0,1,2,3,4,5,6].map(i=>add(m,i));
-  return`<div class="row" style="margin-bottom:8px"><button class="sq" data-a="vwk" data-v="-1" aria-label="Προηγούμενη εβδομάδα">${svg(L)}</button><span class="grow" style="text-align:center;font-weight:600">${fmt(m,{day:'numeric',month:'short'})} ως ${fmt(ds[6],{day:'numeric',month:'short'})}</span><button class="sq" data-a="vwk" data-v="1" aria-label="Επόμενη εβδομάδα" ${ui.wk?'':'style="visibility:hidden"'}>${svg(R)}</button></div>`+(hs.length?hs.map(h=>`<div class="card wcard" style="--c:${col(h)}"><button class="open" data-a="open" data-id="${esc(h.id)}"><span class="nm">${esc(h.name)}</span></button><div class="wdays">${ds.map((d,i)=>{const k=key(d),q=mark(h,k);return`<button data-a="cell" data-id="${esc(h.id)}" data-k="${k}" ${k>tk?'disabled':''} class="${q}${k===tk?' now':''}" aria-label="${esc(h.name)}, ${long(d)}: ${{on:'ναι',x:'έσπασα',s:'παύση',r:'διάλειμμα'}[q]||'κενό'}"><span>${DN[i]}</span><b>${d.getDate()}</b></button>`}).join('')}</div></div>`).join(''):none)},
+  return`<div class="row" style="margin-bottom:8px"><button class="sq" data-a="vwk" data-v="-1" aria-label="Προηγούμενη εβδομάδα">${svg(L)}</button><span class="grow" style="text-align:center;font-weight:600">${fmt(m,{day:'numeric',month:'short'})} ως ${fmt(ds[6],{day:'numeric',month:'short'})}</span><button class="sq" data-a="vwk" data-v="1" aria-label="Επόμενη εβδομάδα" ${ui.wk?'':'style="visibility:hidden"'}>${svg(R)}</button></div>`+(hs.length?hs.map(h=>`<div class="card wcard" style="--c:${col(h)}"><button class="open" data-a="open" data-id="${esc(h.id)}"><span class="nm">${esc(h.name)}</span></button><div class="wdays">${ds.map((d,i)=>{const k=key(d),q=mark(h,k);return`<button data-a="cell" data-id="${esc(h.id)}" data-k="${k}" ${k>tk?'disabled':''} class="${q}${k===tk?' now':''}" aria-label="${esc(h.name)}, ${long(d)}: ${{on:'ναι',p:'εν μέρει',x:'έσπασα',s:'παύση',r:'διάλειμμα'}[q]||'κενό'}"><span>${DN[i]}</span><b>${d.getDate()}</b></button>`}).join('')}</div></div>`).join(''):none)},
  month(hs){const t=day(0),tk=key(t),m=new Date(t.getFullYear(),t.getMonth()+ui.mon,1,12),n=new Date(m.getFullYear(),m.getMonth()+1,0).getDate();
   const one=null,use=hs;if(!ui.sel||ui.sel.slice(0,7)!==key(m).slice(0,7))ui.sel=ui.mon?key(add(m,n-1)):tk;
   let c=DN.map(d=>`<span class="dim">${d}</span>`).join('')+'<span></span>'.repeat(wd(m));
@@ -168,7 +173,7 @@ const VW={
   <p style="margin:22px 4px 10px;font-weight:600">${ui.sel===tk?'Σήμερα':long(d)}</p>${use.length?rows(use,d):none}`},
  grid:hs=>!hs.length?none:hs.map(h=>`<div class="card" style="--c:${col(h)}"><div class="gt"><button class="open" style="padding:0" data-a="open" data-id="${esc(h.id)}"><span class="nm">${esc(h.name)}</span><span class="dim small">${(x=>`${x.cur} ${unit(h,x.cur)} σερί`)(stats(h))}</span></button>${btn(h,key(day(0)))}</div>${grid(h)}</div>`).join('')
 };
-function render(){const all=act(),t=day(0),cs=[...new Set(all.map(h=>h.cat).filter(Boolean))];if(!cs.includes(ui.cat))ui.cat='';
+function render(){FC={};const all=act(),t=day(0),cs=[...new Set(all.map(h=>h.cat).filter(Boolean))];if(!cs.includes(ui.cat))ui.cat='';
   const hs=ui.cat?all.filter(h=>h.cat===ui.cat):all,[a,b]=tally(all.filter(h=>(h.kind||'do')==='do'),t),ar=list().filter(h=>h.archived),px=document.querySelector('.pickh:not(.cats)')?.scrollLeft||0,cx=document.querySelector('.cats')?.scrollLeft||0;
   $('sub').textContent=long(t)+(b?`, ${a} από ${b}`:'');
   $('tabs').innerHTML=[['day','Σήμερα'],['week','Εβδομάδα'],['month','Μήνας'],['grid','Πλέγμα']].map(([v,n])=>`<button data-a="view" data-v="${v}" ${pr(ui.view===v)}>${n}</button>`).join('');
@@ -178,11 +183,12 @@ function render(){const all=act(),t=day(0),cs=[...new Set(all.map(h=>h.cat).filt
   const p=document.querySelector('.pickh:not(.cats)');if(p)p.scrollLeft=px;const q=document.querySelector('.cats');if(q)q.scrollLeft=cx}
 
 /* sheets */
-const top=t=>`<div class="row"><h2 class="grow">${t}</h2><button class="sq" data-a="close" aria-label="Κλείσιμο">${svg(X)}</button></div>`;
+const top=t=>`<div class="row"><h2 class="grow">${t}</h2><button type="button" class="sq" data-a="close" aria-label="Κλείσιμο">${svg(X)}</button></div>`;
 function sheet(s,keep){ui.sheet=s;if(!s){if($('dlg').open)$('dlg').close();return}const y=$('dlg').scrollTop;$('sheet').innerHTML=SH[s.t](s);if(!$('dlg').open)$('dlg').showModal();$('dlg').scrollTop=keep?y:0}
-function grid(h){const n=26,cs=14,t=day(0),m=add(t,-wd(t)-7*(n-1));let o='';for(let w=0;w<n;w++)for(let r=0;r<7;r++){const k=key(add(m,w*7+r));if(k>key(t))break;const v=val(h,k),p=frac(h,k),x=w*cs,y=r*cs;
+function grid(h){const n=26,cs=14,t=day(0),m=add(t,-wd(t)-7*(n-1));let o='',lm=-1,lx=-9;for(let w=0;w<n;w++){const f=add(m,w*7+6);if(f.getMonth()!==lm){lm=f.getMonth();if(w-lx>2&&w<n-1){o+=`<text x="${w*cs}" y="-5" font-size="11" fill="var(--dim)">${fmt(f,{month:'short'}).replace('.','')}</text>`;lx=w}}}
+  for(let w=0;w<n;w++)for(let r=0;r<7;r++){const k=key(add(m,w*7+r));if(k>key(t))break;const v=val(h,k),p=frac(h,k),x=w*cs,y=r*cs;
   o+=v==='x'?`<rect x="${x+1}" y="${y+1}" width="9" height="9" rx="2.500" fill="none" stroke="var(--bad)" stroke-width="2"/>`:`<rect x="${x}" y="${y}" width="11" height="11" rx="3" fill="${p?'var(--c)':'var(--line)'}" opacity="${p?.35+.65*p:mark(h,k)==='r'?.4:1}"/>`}
-  return`<svg class="grid" viewBox="0 0 ${n*cs-3} 95" role="img" aria-label="Οι τελευταίοι έξι μήνες">${o}</svg>`}
+  return`<svg class="grid" viewBox="0 -16 ${n*cs-3} 111" role="img" aria-label="Οι τελευταίοι έξι μήνες">${o}</svg>`}
 const op=(k,v,t,on)=>`<button type="button" data-a="set" data-f="${k}" data-v="${esc(v)}" ${pr(on)}>${esc(t)}</button>`;
 
 const WHY=['Στρες','Παρέα','Κούραση','Βαρεμάρα','Λιγούρα','Συνήθεια'];
@@ -190,7 +196,7 @@ const why=h=>{const c={};for(const[k,w]of Object.entries(h.why||{}))if(raw(h,k)=
 const SH={
  slip(s){const h=H(s.id),x=raw(h,s.k)==='x',t=s.k===key(day(0));return top(esc(h.name))+(x?`<p class="dim">Έχεις σημειώσει ότι έσπασες${t?' σήμερα':''}.</p><button class="go" data-a="unslip">Ήταν λάθος, η μέρα ήταν καθαρή</button>`:`<p class="dim">Δεν χρειάζεται να τσεκάρεις. ${t?'Η σημερινή μέρα':'Αυτή η μέρα'} μετράει ήδη καθαρή.</p><div class="f">Αν έσπασες, τι σε έριξε;</div><div class="op">${[...WHY,'Άλλο'].map(w=>`<button data-a="slip" data-v="${w}">${w}</button>`).join('')}</div>`)},
  open(s){const h=H(s.id);if(!h)return top('Διαγράφηκε');const x=stats(h),t=day(0),m=new Date(t.getFullYear(),t.getMonth()+(s.m||0),1,12),n=new Date(m.getFullYear(),m.getMonth()+1,0).getDate(),tk=key(t);
-  let c=DN.map(d=>`<span class="dim">${d}</span>`).join('')+'<span></span>'.repeat(wd(m));for(let i=0;i<n;i++){const k=key(add(m,i)),q=mark(h,k);c+=`<button data-a="cal" data-k="${k}" ${k>tk?'disabled':''} class="${q}${k===tk?' now':''}" aria-label="${i+1}: ${{on:'έγινε',x:'έσπασα',s:'παύση',r:'διάλειμμα'}[q]||'κενό'}">${i+1}</button>`}
+  let c=DN.map(d=>`<span class="dim">${d}</span>`).join('')+'<span></span>'.repeat(wd(m));for(let i=0;i<n;i++){const k=key(add(m,i)),q=mark(h,k);c+=`<button data-a="cal" data-k="${k}" ${k>tk?'disabled':''} class="${q}${k===tk?' now':''}" aria-label="${i+1}: ${{on:'έγινε',p:'εν μέρει',x:'έσπασα',s:'παύση',r:'διάλειμμα'}[q]||'κενό'}">${i+1}</button>`}
   return`<div style="--c:${col(h)}">${top(esc(h.name))}${h.freq==='cycle'?`<p style="margin:8px 0 4px;font-weight:600">${phase(h,t)}</p>${(y=>y.day&&h.off?`<div class="cb"><i style="width:${y.day/y.on*100}%"></i></div><p class="dim small" style="margin-bottom:8px">Κύκλος ${y.round}: ${h.on} μέρες ναι, ${h.off} διάλειμμα. Διάλειμμα από ${fmt(add(t,y.left+1),{day:'numeric',month:'long'})}.</p>`:`<p class="dim small" style="margin-bottom:8px">${y.wait?`Ξεκινά ${fmt(add(t,y.wait),{weekday:'long',day:'numeric',month:'long'})}.`:''}</p>`)(cyc(h,t))}`:''}<p class="dim">${[KIND.find(q=>q[0]===(h.kind||'do'))[1],h.cat].filter(Boolean).map(esc).join(', ')}. ${x.cur} ${unit(h,x.cur)} σερί, καλύτερο ${x.best}</p>${grid(h)}
   <div class="row"><button class="sq" data-a="mon" data-v="-1" aria-label="Προηγούμενος μήνας">${svg(L)}</button><span class="grow" style="text-align:center;font-weight:600">${fmt(m,{month:'long',year:'numeric'})}</span><button class="sq" data-a="mon" data-v="1" aria-label="Επόμενος μήνας" ${s.m?'':'style="visibility:hidden"'}>${svg(R)}</button></div>
   <div class="cal">${c}</div><p class="dim small" style="margin-top:10px">Πάτα μια μέρα: ${(h.kind||'do')==='do'?'έγινε, παύση, κενό':h.kind==='quit'?'καθαρή, έσπασα, παύση':'εντάξει, πάνω από το όριο, παύση'}. Η παύση δεν χαλάει το σερί.</p>${why(h)}
@@ -204,7 +210,8 @@ const SH={
   ${K!=='do'?'':`<div class="f">Πόσο συχνά</div><div class="op">${op('freq','daily','Κάθε μέρα',(f.freq||'daily')==='daily')}${op('freq','days','Ορισμένες μέρες',f.freq==='days')}${op('freq','week','Φορές την εβδομάδα',f.freq==='week')}${op('freq','cycle','Κύκλος',f.freq==='cycle')}</div>${f.freq==='cycle'?`<p class="dim small" style="margin-top:8px">Τόσες μέρες το κάνεις, τόσες σταματάς, και ξανά από την αρχή. Το διάλειμμα δεν χαλάει το σερί.</p><div class="two"><label class="f">Μέρες που το κάνω<input id="f-on" type="number" inputmode="numeric" min="1" max="365" data-f="on" value="${esc(f.on??20)}"></label><label class="f">Μέρες διάλειμμα<input id="f-off" type="number" inputmode="numeric" min="1" max="365" data-f="off" value="${esc(f.off??10)}"></label></div><label class="f">Πρώτη μέρα του κύκλου<input id="f-start" type="date" data-f="start" value="${esc(f.start||key(day(0)))}"></label>`:''}
   ${f.freq==='days'?`<div class="op d">${DN.map((d,i)=>`<button type="button" data-a="fday" data-v="${i}" ${pr((f.days||[]).includes(i))} aria-label="${DL[i]}">${d}</button>`).join('')}</div>`:f.freq==='week'?`<div class="op d">${[1,2,3,4,5,6,7].map(i=>op('n',i,i,(f.n||1)==i)).join('')}</div>`:''}`}
   ${f.kind==='quit'?'':`<label class="f">${K==='less'?'Το πολύ φορές τη μέρα':'Φορές τη μέρα'}<input id="f-target" type="number" inputmode="numeric" min="1" max="99" data-f="target" value="${esc(f.target||1)}"></label>`}
-  <label class="f">Ώρα υπενθύμισης<input id="f-time" type="time" data-f="time" value="${esc(f.time)}"></label>
+  ${K==='do'?'':`<label class="f">Μετράει από<input id="f-created" type="date" max="${key(day(0))}" data-f="created" value="${esc(f.created||key(day(0)))}"></label>`}
+  <label class="f">Ώρα υπενθύμισης<input id="f-time" type="time" data-f="time" value="${esc(f.time)}"></label><p class="dim small" style="margin-top:6px">Κρατιέται ως σημείωση. Ο ήχος έρχεται από τις Υπενθυμίσεις του iPhone.</p>
   <div class="f">Χρώμα</div><div class="sw">${Object.keys(COL).map(c=>`<button type="button" style="--c:${COL[c]}" data-a="set" data-f="color" data-v="${c}" ${pr(f.color===c)} aria-label="${CN[c]}"><i></i></button>`).join('')}</div>
   <button class="go" type="submit">Αποθήκευση</button>${s.id?'<div class="acts"><button type="button" data-a="move" data-v="-1">Πιο πάνω</button><button type="button" data-a="move" data-v="1">Πιο κάτω</button></div>':''}</form>`},
  bell(){const hs=act().filter(h=>h.time);return top('Υπενθυμίσεις')+(hs.length?`<p id="rem" style="margin-top:6px">${hs.map(h=>`${esc(h.time)} ${esc(h.name)}`).join('<br>')}</p><p class="dim" style="margin-top:14px">Χτυπάνε από τις Υπενθυμίσεις του iPhone. Όταν αλλάξεις ώρα ή προσθέσεις συνήθεια, αντίγραψε το μήνυμα και στείλ’ το στον Claude για να τις ενημερώσει.</p><button class="go" data-a="copy">Αντιγραφή μηνύματος</button>`:'<p class="dim">Καμία συνήθεια δεν έχει ώρα. Άνοιξε μία, πάτα Επεξεργασία και βάλε ώρα υπενθύμισης.</p>')},
@@ -228,8 +235,8 @@ const A={
  cat(b){ui.cat=b.dataset.v;render()},vwk(b){ui.wk=Math.min(0,ui.wk+ +b.dataset.v);render()},
  tick(b){const h=H(b.dataset.id),k=b.dataset.k,v=val(h,k),n=typeof v==='number'?v:0,o=raw(h,k);
   if(h.kind==='quit')return sheet({t:'slip',id:h.id,k});
-  if(h.kind==='less'){if(v==='x'||v==='s')put(h,k);else put(h,k,n+1);render();return toast(v==='x'||v==='s'?'Καθαρίστηκε.':n+1>tgt(h)?`Πέρασες το όριο: ${n+1} από ${tgt(h)}.`:`${n+1} από ${tgt(h)}.`,()=>put(h,k,o))}
-  put(h,k,n>=tgt(h)?0:n+1);render()},
+  if(h.kind==='less'){if(v==='x'||v==='s')put(h,k);else put(h,k,n+1);render();return toast(v==='x'||v==='s'?'Καθαρίστηκε.':n+1>tgt(h,k)?`Πέρασες το όριο: ${n+1} από ${tgt(h,k)}.`:`${n+1} από ${tgt(h,k)}.`,()=>put(h,k,o))}
+  const T=tgt(h,k),nv=n>=T?0:n+1;put(h,k,nv);render();if(T>1)toast(nv?`${nv} από ${T}.`:'Μηδενίστηκε.',()=>put(h,k,o))},
  slip(b){const{id,k}=ui.sheet,h=H(id),o=raw(h,k),w=h.why||{};put(h,k,'x');upd(id,{why:{...w,[k]:b.dataset.v}});sheet(null);render();toast('Σημειώθηκε. Αύριο ξεκινάς πάλι.',()=>{put(h,k,o);upd(id,{why:w})})},
  unslip(){const{id,k}=ui.sheet,h=H(id);put(h,k);const w={...h.why};delete w[k];upd(id,{why:w});sheet(null);render()},
  cell(b){const h=H(b.dataset.id),k=b.dataset.k,o=raw(h,k);if((h.kind||'do')==='do')put(h,k,done(h,k)?0:tgt(h));else if(h.kind==='quit')return sheet({t:'slip',id:h.id,k});else put(h,k,mark(h,k)==='x'?0:'x');render()},
@@ -238,7 +245,7 @@ const A={
  edit(){if(!guard())return;const h=H(ui.sheet.id);sheet({t:'edit',id:h.id,was:h.time,f:{...h}})},
  set(b){const k=b.dataset.f;ui.sheet.f[k]=k==='n'?+b.dataset.v:b.dataset.v;sheet(ui.sheet,true)},
  fday(b){const f=ui.sheet.f,i=+b.dataset.v,d=f.days||[];f.days=d.includes(i)?d.filter(x=>x!==i):[...d,i].sort();sheet(ui.sheet,true)},
- move(b){if(!guard())return;const hs=act(),i=hs.findIndex(h=>h.id===ui.sheet.id),j=i+ +b.dataset.v;if(j<0||j>=hs.length)return toast('Είναι ήδη στην άκρη.');[hs[i],hs[j]]=[hs[j],hs[i]];hs.forEach((h,n)=>{if(h.order!==n+1)upd(h.id,{order:n+1})});ui.sheet.f.order=j+1;render();toast('Μετακινήθηκε.')},
+ move(b){if(!guard())return;const hs=act(),i=hs.findIndex(h=>h.id===ui.sheet.id),st=+b.dataset.v,kd=h=>h.kind||'do';let j=i+st;while(hs[j]&&kd(hs[j])!==kd(hs[i]))j+=st;if(j<0||j>=hs.length)return toast('Είναι ήδη στην άκρη.');[hs[i],hs[j]]=[hs[j],hs[i]];hs.forEach((h,n)=>{if(h.order!==n+1)upd(h.id,{order:n+1})});ui.sheet.f.order=j+1;render();toast('Μετακινήθηκε.')},
  arch(){if(!guard())return;const id=ui.sheet.id;upd(id,{archived:true});sheet(null);render();toast('Μπήκε στο αρχείο.',()=>upd(id,{archived:false}))},
  unarch(b){if(!guard())return;upd(b.dataset.id,{archived:false});sheet(null);render()},
  del(){if(!guard())return;if(!ui.sheet.sure){ui.sheet.sure=1;return sheet(ui.sheet,true)}const id=ui.sheet.id,h=ST.habits[id],ls=Object.entries(ST.logs).filter(([,l])=>l.h===id);delete ST.habits[id];save('habits/'+id);ls.forEach(([i])=>{delete ST.logs[i];save('logs/'+i)});sheet(null);render();toast('Διαγράφηκε.',()=>{ST.habits[id]=h;save('habits/'+id);ls.forEach(([i,l])=>{ST.logs[i]=l;save('logs/'+i)})})},
@@ -246,11 +253,11 @@ const A={
 };
 document.addEventListener('click',e=>{if(e.target===$('dlg'))return sheet(null);const b=e.target.closest('[data-a]');if(b)A[b.dataset.a](b)});
 document.addEventListener('input',e=>{const f=e.target.dataset?.f;if(f&&ui.sheet?.f)ui.sheet.f[f]=e.target.value});
-document.addEventListener('submit',e=>{e.preventDefault();if(!guard())return;const s=ui.sheet,f={...s.f};delete f.id;f.name=(f.name||'').trim();f.cat=(f.cat||'').trim();if(!f.name){toast('Γράψε ένα όνομα.');$('f-name').focus();return}if((f.kind||'do')==='do'&&f.freq==='days'&&!f.days?.length)return toast('Διάλεξε τουλάχιστον μία μέρα.');
-  if((f.kind||'do')!=='do')f.freq='daily';if(f.freq==='cycle'){const n=(v,d)=>Math.min(365,Math.max(1,parseInt(v??d)||d));f.on=n(f.on,20);f.off=n(f.off,10);if(!/^\d{4}-\d\d-\d\d$/.test(f.start||''))f.start=key(day(0))}f.target=f.kind==='quit'?1:Math.min(99,Math.max(1,parseInt(f.target)||1));
-  if(s.id)upd(s.id,f);else{const id='h'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);ST.habits[id]={...f,created:key(day(0)),order:Math.max(0,...list().map(h=>h.order||0))+1};save('habits/'+id)}
+document.addEventListener('submit',e=>{e.preventDefault();if(!guard())return;const s=ui.sheet;if(!s?.f)return;const f={...s.f};delete f.id;f.name=(f.name||'').trim();f.cat=(f.cat||'').trim();if(!f.name){toast('Γράψε ένα όνομα.');$('f-name').focus();return}if((f.kind||'do')==='do'&&f.freq==='days'&&!f.days?.length)return toast('Διάλεξε τουλάχιστον μία μέρα.');
+    if((f.kind||'do')!=='do')f.freq='daily';if(!/^\d{4}-\d\d-\d\d$/.test(f.created||'')||f.created>key(day(0)))f.created=s.id?ST.habits[s.id].created:key(day(0));if(f.freq==='cycle'){const n=(v,d)=>Math.min(365,Math.max(1,parseInt(v??d)||d));f.on=n(f.on,20);f.off=n(f.off,10);if(!/^\d{4}-\d\d-\d\d$/.test(f.start||''))f.start=key(day(0))}f.target=f.kind==='quit'?1:Math.min(99,Math.max(1,parseInt(f.target)||1));
+  if(s.id){const o=ST.habits[s.id],t=key(day(0));if(f.kind!=='quit'&&o.kind===f.kind&&(o.target||1)!==f.target)f.th=[...(o.th||[['0',o.target||1]]).filter(x=>x[0]!==t),[t,f.target]];else if(o.kind!==f.kind)delete f.th;if(f.kind!==o.kind&&!('th'in f))f.th=null;upd(s.id,f)}else{const id='h'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);ST.habits[id]={...f,created:f.created||key(day(0)),order:Math.max(0,...list().map(h=>h.order||0))+1};save('habits/'+id)}
   sheet(null);render();if(f.time&&f.time!==(s.was||''))toast('Αποθηκεύτηκε. Για την υπενθύμιση, πάτα Υπενθυμίσεις στο τέλος της λίστας.')});
-$('dlg').addEventListener('close',()=>{ui.sheet=null;document.body.append($('toast'))});
+$('dlg').addEventListener('close',()=>{if($('dlg').open)return;ui.sheet=null;document.body.append($('toast'))});
 /* HabitKit export: in its quit habits a logged day is a slip and every other day is clean */
 const HKN={'no sugar':'Χωρίς ζάχαρη','no caffeine':'Χωρίς καφεΐνη','no smoking':'Χωρίς κάπνισμα','no series':'Χωρίς σειρές'},HKC={red:'red',orange:'gold',amber:'gold',yellow:'gold',lime:'green',green:'green',emerald:'green',teal:'teal',cyan:'teal',sky:'blue',blue:'blue',indigo:'violet',violet:'violet',purple:'violet',fuchsia:'pink',pink:'pink',rose:'pink'};
 function habitkit(d){const lk=(iso,off)=>new Date(Date.parse(iso)+(off??-new Date(iso).getTimezoneOffset())*6e4).toISOString().slice(0,10),tk=key(day(0));let nh=0,nd=0;
@@ -267,6 +274,8 @@ let last=key(day(0));const beat=()=>{if(key(day(0))!==last){last=key(day(0));ren
 
 ready=true;tidy();render();
 navigator.storage?.persist?.().catch(()=>{});
+const V='5',news=async()=>{try{const v=(await(await fetch('version.json',{cache:'no-store'})).json()).v;if(v!==V&&!ui.sheet){const e=$('toast');toast('Υπάρχει νέα έκδοση.');clearTimeout(tT);e.insertAdjacentHTML('beforeend','<button id="upd">Ανανέωση</button>');$('upd').onclick=()=>location.reload()}}catch{}};
+news();document.addEventListener('visibilitychange',()=>{if(!document.hidden)news()});
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
