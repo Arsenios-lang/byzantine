@@ -90,7 +90,7 @@ const fmt=(d,o)=>d.toLocaleDateString('el-GR',o);
 const ST={habits:{},logs:{}};let db=null,ready=false,mode='wait';
 const ui={sheet:null,view:'day',cat:'',wk:0,mon:0,sel:'',only:''};try{const v=localStorage.getItem('exis.view');if(['day','week','month','grid'].includes(v))ui.view=v}catch{}
 try{const c=(t=>{try{return JSON.parse(t)}catch{localStorage.setItem('ison.broken',t);return null}})(localStorage.getItem('ison.v1')||'null');if(c){ST.habits=c.habits||{};ST.logs=c.logs||{}}}catch{}
-const cache=()=>{FC={};try{localStorage.setItem('ison.v1',JSON.stringify(ST))}catch{status('Δεν αποθηκεύτηκε. Ο browser δεν επιτρέπει αποθήκευση εδώ.')}};
+const cache=()=>{FC={};pq();try{localStorage.setItem('ison.v1',JSON.stringify(ST))}catch{status('Δεν αποθηκεύτηκε. Ο browser δεν επιτρέπει αποθήκευση εδώ.')}};
 const dirty={},busy={};
 const get=p=>{const[c,i]=p.split('/');return ST[c][i]};
 function save(p){cache();if(db){dirty[p]=1;pump(p)}}
@@ -179,7 +179,7 @@ function render(){FC={};const all=act(),t=day(0),cs=[...new Set(all.map(h=>h.cat
   $('tabs').innerHTML=[['day','Σήμερα'],['week','Εβδομάδα'],['month','Μήνας'],['grid','Πλέγμα']].map(([v,n])=>`<button data-a="view" data-v="${v}" ${pr(ui.view===v)}>${n}</button>`).join('');
   let lb=0;try{lb=+localStorage.getItem('exis.bk')||0}catch{}const old=all.length&&Object.values(ST.logs).some(l=>Object.keys(l.d||{}).length>13)&&Date.now()-lb>14*864e5;
   $('main').innerHTML=(cs.length>1?`<div class="pickh cats" role="group" aria-label="Κατηγορία"><button data-a="cat" data-v="" ${pr(!ui.cat)}>Όλα</button>${cs.map(c=>`<button data-a="cat" data-v="${esc(c)}" ${pr(c===ui.cat)}>${esc(c)}</button>`).join('')}</div>`:'')+VW[ui.view](hs)
-   +'<div style="margin-top:20px">'+(all.some(h=>h.time)?'<button class="link" data-a="bell">Υπενθυμίσεις</button>':'')+(ar.length?'<button class="link" data-a="archive">Αρχείο</button>':'')+`<button class="link" data-a="backup">${old?'Ώρα για αντίγραφο ασφαλείας':'Αντίγραφο και εισαγωγή'}</button></div>`;
+   +'<div style="margin-top:20px">'+'<button class="link" data-a="bell">Ειδοποιήσεις</button>'+(ar.length?'<button class="link" data-a="archive">Αρχείο</button>':'')+`<button class="link" data-a="backup">${old?'Ώρα για αντίγραφο ασφαλείας':'Αντίγραφο και εισαγωγή'}</button></div>`;
   const p=document.querySelector('.pickh:not(.cats)');if(p)p.scrollLeft=px;const q=document.querySelector('.cats');if(q)q.scrollLeft=cx}
 
 /* sheets */
@@ -211,17 +211,32 @@ const SH={
   ${f.freq==='days'?`<div class="op d">${DN.map((d,i)=>`<button type="button" data-a="fday" data-v="${i}" ${pr((f.days||[]).includes(i))} aria-label="${DL[i]}">${d}</button>`).join('')}</div>`:f.freq==='week'?`<div class="op d">${[1,2,3,4,5,6,7].map(i=>op('n',i,i,(f.n||1)==i)).join('')}</div>`:''}`}
   ${f.kind==='quit'?'':`<label class="f">${K==='less'?'Το πολύ φορές τη μέρα':'Φορές τη μέρα'}<input id="f-target" type="number" inputmode="numeric" min="1" max="99" data-f="target" value="${esc(f.target||1)}"></label>`}
   ${K==='do'?'':`<label class="f">Μετράει από<input id="f-created" type="date" max="${key(day(0))}" data-f="created" value="${esc(f.created||key(day(0)))}"></label>`}
-  <label class="f">Ώρα υπενθύμισης<input id="f-time" type="time" data-f="time" value="${esc(f.time)}"></label><p class="dim small" style="margin-top:6px">Κρατιέται ως σημείωση. Ο ήχος έρχεται από τις Υπενθυμίσεις του iPhone.</p>
+  <label class="f">Ώρα υπενθύμισης<input id="f-time" type="time" data-f="time" value="${esc(f.time)}"></label><p class="dim small" style="margin-top:6px">${PU.on?'Η Έξις θα σε ειδοποιεί τότε, αν δεν το έχεις κάνει ήδη.':'Για να χτυπήσει, ενεργοποίησε τις Ειδοποιήσεις στο τέλος της λίστας.'}</p>
   <div class="f">Χρώμα</div><div class="sw">${Object.keys(COL).map(c=>`<button type="button" style="--c:${COL[c]}" data-a="set" data-f="color" data-v="${c}" ${pr(f.color===c)} aria-label="${CN[c]}"><i></i></button>`).join('')}</div>
   <button class="go" type="submit">Αποθήκευση</button>${s.id?'<div class="acts"><button type="button" data-a="move" data-v="-1">Πιο πάνω</button><button type="button" data-a="move" data-v="1">Πιο κάτω</button></div>':''}</form>`},
- bell(){const hs=act().filter(h=>h.time);return top('Υπενθυμίσεις')+(hs.length?`<p id="rem" style="margin-top:6px">${hs.map(h=>`${esc(h.time)} ${esc(h.name)}`).join('<br>')}</p><p class="dim" style="margin-top:14px">Χτυπάνε από τις Υπενθυμίσεις του iPhone. Όταν αλλάξεις ώρα ή προσθέσεις συνήθεια, αντίγραψε το μήνυμα και στείλ’ το στον Claude για να τις ενημερώσει.</p><button class="go" data-a="copy">Αντιγραφή μηνύματος</button>`:'<p class="dim">Καμία συνήθεια δεν έχει ώρα. Άνοιξε μία, πάτα Επεξεργασία και βάλε ώρα υπενθύμισης.</p>')},
+ bell(){const hs=act().filter(h=>h.time),can='PushManager'in window&&'Notification'in window&&'serviceWorker'in navigator;
+  if(!can)return top('Ειδοποιήσεις')+'<p class="dim">Άνοιξε την Έξις από το εικονίδιο στην οθόνη Αφετηρίας για να τις ενεργοποιήσεις. Χρειάζεται iOS 16.4 ή νεότερο.</p>';
+  if(!PU.on)return top('Ειδοποιήσεις')+`<p class="dim">Η Έξις θα σε ειδοποιεί μόνη της, την ώρα που βάζεις σε κάθε συνήθεια.</p>${Notification.permission==='denied'?'<p style="margin-top:14px">Τις έχεις απαγορεύσει. Άλλαξέ το στις Ρυθμίσεις του iPhone, Ειδοποιήσεις, Έξις.</p>':'<button class="go" data-a="pon">Ενεργοποίηση</button>'}<p class="dim small" style="margin-top:14px">Στον server πάνε τα ονόματα, οι ώρες και οι μέρες των συνηθειών σου, και αν έγιναν σήμερα. Το ιστορικό μένει στο κινητό.</p>`;
+  return top('Ειδοποιήσεις')+(PU.err?'<p class="bad" style="margin-bottom:10px">Οι τελευταίες αλλαγές δεν στάλθηκαν. Θα ξαναδοκιμάσω όταν ανοίξεις την Έξις με ίντερνετ.</p>':'')+(hs.length?`<p>${hs.map(h=>`<b>${esc(h.time)}</b> ${esc(h.name)}`).join('<br>')}</p>`:'<p class="dim">Καμία συνήθεια δεν έχει δική της ώρα. Τη βάζεις από την Επεξεργασία της.</p>')+`<label class="f">Βραδινός έλεγχος, τι έμεινε για σήμερα<input id="eve" type="time" value="${esc(PU.eve)}"></label><p class="dim small" style="margin-top:6px">Άδειασέ το αν δεν τον θέλεις.</p><button class="go" data-a="ptest">Δοκιμαστική ειδοποίηση</button><div class="acts"><button class="bad" data-a="poff">Απενεργοποίηση</button></div>`},
  backup(){return top('Αντίγραφο και εισαγωγή')+'<p class="dim">Τα δεδομένα σου υπάρχουν μόνο σε αυτό το κινητό. Αν σβήσεις το εικονίδιο, χάνονται. Κράτα πού και πού ένα αντίγραφο στα Αρχεία.</p><button class="go" data-a="exp">Αποθήκευση αντιγράφου</button><label class="f">Επαναφορά αντιγράφου ή εισαγωγή από HabitKit<input id="imp" type="file" accept=".json,application/json"></label>'},
  archive(){return top('Αρχείο')+(list().filter(h=>h.archived).map(h=>`<div class="row"><span class="grow">${esc(h.name)}</span><button data-a="unarch" data-id="${esc(h.id)}">Επαναφορά</button></div>`).join('')||'<p class="dim">Άδειο.</p>')}
 };
-const fq=h=>h.freq==='days'?(h.days||[]).map(i=>DL[i]).join(', '):h.freq==='week'?`${h.n||1} φορές την εβδομάδα`:h.freq==='cycle'?`κύκλος ${h.on} μέρες ναι και ${h.off} διάλειμμα, από ${h.start}`:'κάθε μέρα';
+
 let tT;function toast(t,undo){const e=$('toast');e.innerHTML=`<span>${esc(t)}</span>${undo?'<button id="undo">Αναίρεση</button>':''}`;(ui.sheet?$('dlg'):document.body).append(e);e.hidden=false;clearTimeout(tT);tT=setTimeout(()=>e.hidden=true,undo?7000:3500);if(undo)$('undo').onclick=()=>{undo();e.hidden=true;render()}}
 function upd(id,p){ST.habits[id]={...ST.habits[id],...p};save('habits/'+id)}
 
+/* notifications from the app itself, through the small server */
+const PAPI='https://exis-push.arsenios-lang.workers.dev',b64u=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+let PU={on:0,id:'',eve:'22:00',err:0};try{PU={...PU,...JSON.parse(localStorage.getItem('exis.push')||'{}')}}catch{}
+const psave=()=>{try{localStorage.setItem('exis.push',JSON.stringify(PU))}catch{}};
+const api=(p,b)=>fetch(PAPI+p,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});
+async function subscribe(){const g=await navigator.serviceWorker.ready,o=await g.pushManager.getSubscription();if(o)return o;const x=await(await fetch(PAPI+'/key')).json();return g.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:Uint8Array.from(atob(x.key.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))})}
+/* ok = the day through which nothing more is needed */
+function pitems(){const t=day(0),k=key(t);return act().map(h=>{const kd=h.kind||'do',m=mark(h,k);let ok='';if(m==='s'||(kd==='do'?m==='on':m==='x'))ok=k;if(kd==='do'&&h.freq==='week'&&weekN(h,t)>=(h.n||1))ok=key(add(t,6-wd(t)));return{id:h.id,name:h.name,kind:kd,time:h.time||'',freq:h.freq||'daily',days:h.days||[],on:h.on||1,off:h.off||0,start:h.start||(h.freq==='cycle'?h.created:''),ok}})}
+let pl='',pb=0;async function psync(must){if(!must&&!PU.on)return;if(pb&&!must)return pq();pb=1;
+  try{const sub=(await subscribe()).toJSON(),b={id:PU.id,sub:{endpoint:sub.endpoint,keys:sub.keys},tz:Intl.DateTimeFormat().resolvedOptions().timeZone||'Europe/Athens',eve:PU.eve,items:pitems()},j=JSON.stringify(b);if(!must&&j===pl)return;const x=await api('/sync',b);if(x.status!==200)throw 0;pl=j;if(PU.err){PU.err=0;psave()}}
+  catch(e){if(must)throw e;if(!PU.err){PU.err=1;psave()}}finally{pb=0}}
+let pt;function pq(){if(PU.on){clearTimeout(pt);pt=setTimeout(psync,1200)}}
 /* actions */
 const A={
  backup(){sheet({t:'backup'})},
@@ -249,14 +264,20 @@ const A={
  arch(){if(!guard())return;const id=ui.sheet.id;upd(id,{archived:true});sheet(null);render();toast('Μπήκε στο αρχείο.',()=>upd(id,{archived:false}))},
  unarch(b){if(!guard())return;upd(b.dataset.id,{archived:false});sheet(null);render()},
  del(){if(!guard())return;if(!ui.sheet.sure){ui.sheet.sure=1;return sheet(ui.sheet,true)}const id=ui.sheet.id,h=ST.habits[id],ls=Object.entries(ST.logs).filter(([,l])=>l.h===id);delete ST.habits[id];save('habits/'+id);ls.forEach(([i])=>{delete ST.logs[i];save('logs/'+i)});sheet(null);render();toast('Διαγράφηκε.',()=>{ST.habits[id]=h;save('habits/'+id);ls.forEach(([i,l])=>{ST.logs[i]=l;save('logs/'+i)})})},
- async copy(){const t='Ενημέρωσε τις επαναλαμβανόμενες υπενθυμίσεις στο κινητό μου για την Έξις, χωρίς διπλές:\n'+act().filter(h=>h.time).map(h=>`- ${h.name}: ${h.time}, ${fq(h)}`).join('\n');try{await navigator.clipboard.writeText(t);toast('Αντιγράφηκε.')}catch{const r=document.createRange();r.selectNodeContents($('rem'));getSelection().removeAllRanges();getSelection().addRange(r);toast('Δεν έγινε αντιγραφή. Το κείμενο είναι επιλεγμένο.')}}
+ async pon(){const b=document.querySelector('[data-a=pon]');b.disabled=true;b.textContent='Ενεργοποιείται…';
+  try{if(await Notification.requestPermission()!=='granted')throw'Δεν δόθηκε άδεια για ειδοποιήσεις.';PU.id||=b64u(crypto.getRandomValues(new Uint8Array(32)));await subscribe();await psync(true);PU.on=1;psave();sheet({t:'bell'});A.ptest()}
+  catch(e){sheet({t:'bell'});toast(typeof e==='string'?e:'Δεν ενεργοποιήθηκαν. Έλεγξε το ίντερνετ και δοκίμασε ξανά.')}},
+ async ptest(){try{const x=await api('/test',{id:PU.id});toast(x.status===200?'Στάλθηκε, θα φανεί σε λίγο.':x.status===429?'Περίμενε λίγα δευτερόλεπτα.':'Δεν στάλθηκε. Δοκίμασε ξανά σε λίγο.')}catch{toast('Δεν στάλθηκε. Έλεγξε το ίντερνετ.')}},
+ async poff(){try{const x=await api('/off',{id:PU.id});if(x.status!==200)throw 0;await(await(await navigator.serviceWorker.ready).pushManager.getSubscription())?.unsubscribe();PU.on=0;psave();sheet({t:'bell'});toast('Απενεργοποιήθηκαν.')}catch{toast('Δεν έγινε. Έλεγξε το ίντερνετ.')}},
+
 };
 document.addEventListener('click',e=>{if(e.target===$('dlg'))return sheet(null);const b=e.target.closest('[data-a]');if(b)A[b.dataset.a](b)});
 document.addEventListener('input',e=>{const f=e.target.dataset?.f;if(f&&ui.sheet?.f)ui.sheet.f[f]=e.target.value});
+document.addEventListener('change',e=>{if(e.target.id==='eve'){PU.eve=e.target.value;psave();pq();toast(PU.eve?'Βραδινός έλεγχος στις '+PU.eve+'.':'Χωρίς βραδινό έλεγχο.')}});
 document.addEventListener('submit',e=>{e.preventDefault();if(!guard())return;const s=ui.sheet;if(!s?.f)return;const f={...s.f};delete f.id;f.name=(f.name||'').trim();f.cat=(f.cat||'').trim();if(!f.name){toast('Γράψε ένα όνομα.');$('f-name').focus();return}if((f.kind||'do')==='do'&&f.freq==='days'&&!f.days?.length)return toast('Διάλεξε τουλάχιστον μία μέρα.');
     if((f.kind||'do')!=='do')f.freq='daily';if(!/^\d{4}-\d\d-\d\d$/.test(f.created||'')||f.created>key(day(0)))f.created=s.id?ST.habits[s.id].created:key(day(0));if(f.freq==='cycle'){const n=(v,d)=>Math.min(365,Math.max(1,parseInt(v??d)||d));f.on=n(f.on,20);f.off=n(f.off,10);if(!/^\d{4}-\d\d-\d\d$/.test(f.start||''))f.start=key(day(0))}f.target=f.kind==='quit'?1:Math.min(99,Math.max(1,parseInt(f.target)||1));
   if(s.id){const o=ST.habits[s.id],t=key(day(0));if(f.kind!=='quit'&&o.kind===f.kind&&(o.target||1)!==f.target)f.th=[...(o.th||[['0',o.target||1]]).filter(x=>x[0]!==t),[t,f.target]];else if(o.kind!==f.kind)delete f.th;if(f.kind!==o.kind&&!('th'in f))f.th=null;upd(s.id,f)}else{const id='h'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);ST.habits[id]={...f,created:f.created||key(day(0)),order:Math.max(0,...list().map(h=>h.order||0))+1};save('habits/'+id)}
-  sheet(null);render();if(f.time&&f.time!==(s.was||''))toast('Αποθηκεύτηκε. Για την υπενθύμιση, πάτα Υπενθυμίσεις στο τέλος της λίστας.')});
+  sheet(null);render();if(f.time&&f.time!==(s.was||''))toast(PU.on?`Θα σε ειδοποιώ στις ${f.time}.`:'Πάτα Ειδοποιήσεις στο τέλος της λίστας για να χτυπήσει.')});
 $('dlg').addEventListener('close',()=>{if($('dlg').open)return;ui.sheet=null;document.body.append($('toast'))});
 /* HabitKit export: in its quit habits a logged day is a slip and every other day is clean */
 const HKN={'no sugar':'Χωρίς ζάχαρη','no caffeine':'Χωρίς καφεΐνη','no smoking':'Χωρίς κάπνισμα','no series':'Χωρίς σειρές'},HKC={red:'red',orange:'gold',amber:'gold',yellow:'gold',lime:'green',green:'green',emerald:'green',teal:'teal',cyan:'teal',sky:'blue',blue:'blue',indigo:'violet',violet:'violet',purple:'violet',fuchsia:'pink',pink:'pink',rose:'pink'};
@@ -274,8 +295,8 @@ let last=key(day(0));const beat=()=>{if(key(day(0))!==last){last=key(day(0));ren
 
 ready=true;tidy();render();
 navigator.storage?.persist?.().catch(()=>{});
-const V='5',news=async()=>{try{const v=(await(await fetch('version.json',{cache:'no-store'})).json()).v;if(v!==V&&!ui.sheet){const e=$('toast');toast('Υπάρχει νέα έκδοση.');clearTimeout(tT);e.insertAdjacentHTML('beforeend','<button id="upd">Ανανέωση</button>');$('upd').onclick=()=>location.reload()}}catch{}};
-news();document.addEventListener('visibilitychange',()=>{if(!document.hidden)news()});
+const V='6',news=async()=>{try{const v=(await(await fetch('version.json',{cache:'no-store'})).json()).v;if(v!==V&&!ui.sheet){const e=$('toast');toast('Υπάρχει νέα έκδοση.');clearTimeout(tT);e.insertAdjacentHTML('beforeend','<button id="upd">Ανανέωση</button>');$('upd').onclick=()=>location.reload()}}catch{}};
+news();pq();document.addEventListener('visibilitychange',()=>{if(document.hidden){if(PU.on)psync()}else{news();pq()}});
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
