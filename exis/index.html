@@ -150,7 +150,7 @@ function render(){const hs=act(),t=day(0),[a,b]=tally(hs,t),ar=list().filter(h=>
   $('sub').textContent=long(t)+(b?`, ${a} από ${b}`:'');
   $('tabs').innerHTML=[['day','Σήμερα'],['month','Μήνας'],['grid','Πλέγμα']].map(([v,n])=>`<button data-a="view" data-v="${v}" ${pr(ui.view===v)}>${n}</button>`).join('');
   $('main').innerHTML=(hs.length?VW[ui.view](hs):ready?'<p class="dim">Πάτα το + για να προσθέσεις την πρώτη σου συνήθεια, ή διάλεξε:</p><div class="op">'+SUG.map((x,i)=>`<button data-a="quick" data-v="${i}">${x[0]}</button>`).join('')+'</div>':'<p class="dim">Φόρτωση…</p>')
-   +(hs.length?'<button class="link" data-a="bell" style="margin-top:20px">Υπενθυμίσεις</button>':'')+(ar.length?'<button class="link" data-a="archive">Αρχείο</button>':'')+'<button class="link" data-a="backup">Αντίγραφο ασφαλείας</button>';
+   +(hs.length?'<button class="link" data-a="bell" style="margin-top:20px">Υπενθυμίσεις</button>':'')+(ar.length?'<button class="link" data-a="archive">Αρχείο</button>':'')+'<button class="link" data-a="backup">Αντίγραφο και εισαγωγή</button>';
   const p=document.querySelector('.pickh');if(p)p.scrollLeft=px}
 
 /* sheets */
@@ -181,7 +181,7 @@ const SH={
   <div class="f">Χρώμα</div><div class="sw">${Object.keys(COL).map(c=>`<button type="button" style="--c:${COL[c]}" data-a="set" data-f="color" data-v="${c}" ${pr(f.color===c)} aria-label="${CN[c]}"><i></i></button>`).join('')}</div>
   <button class="go" type="submit">Αποθήκευση</button>${s.id?'<div class="acts"><button type="button" data-a="move" data-v="-1">Πιο πάνω</button><button type="button" data-a="move" data-v="1">Πιο κάτω</button></div>':''}</form>`},
  bell(){const hs=act().filter(h=>h.time);return top('Υπενθυμίσεις')+(hs.length?`<p id="rem" style="margin-top:6px">${hs.map(h=>`${esc(h.time)} ${esc(h.name)}`).join('<br>')}</p><p class="dim" style="margin-top:14px">Χτυπάνε από τις Υπενθυμίσεις του iPhone. Όταν αλλάξεις ώρα ή προσθέσεις συνήθεια, αντίγραψε το μήνυμα και στείλ’ το στον Claude για να τις ενημερώσει.</p><button class="go" data-a="copy">Αντιγραφή μηνύματος</button>`:'<p class="dim">Καμία συνήθεια δεν έχει ώρα. Άνοιξε μία, πάτα Επεξεργασία και βάλε ώρα υπενθύμισης.</p>')},
- backup(){return top('Αντίγραφο ασφαλείας')+'<p class="dim">Τα δεδομένα σου υπάρχουν μόνο σε αυτό το κινητό. Αν σβήσεις το εικονίδιο, χάνονται. Κράτα πού και πού ένα αντίγραφο στα Αρχεία.</p><button class="go" data-a="exp">Αποθήκευση αντιγράφου</button><label class="f">Επαναφορά από αντίγραφο<input id="imp" type="file" accept=".json,application/json"></label>'},
+ backup(){return top('Αντίγραφο και εισαγωγή')+'<p class="dim">Τα δεδομένα σου υπάρχουν μόνο σε αυτό το κινητό. Αν σβήσεις το εικονίδιο, χάνονται. Κράτα πού και πού ένα αντίγραφο στα Αρχεία.</p><button class="go" data-a="exp">Αποθήκευση αντιγράφου</button><label class="f">Επαναφορά αντιγράφου ή εισαγωγή από HabitKit<input id="imp" type="file" accept=".json,application/json"></label>'},
  archive(){return top('Αρχείο')+(list().filter(h=>h.archived).map(h=>`<div class="row"><span class="grow">${esc(h.name)}</span><button data-a="unarch" data-id="${esc(h.id)}">Επαναφορά</button></div>`).join('')||'<p class="dim">Άδειο.</p>')}
 };
 const fq=h=>h.freq==='days'?(h.days||[]).map(i=>DL[i]).join(', '):h.freq==='week'?`${h.n||1} φορές την εβδομάδα`:'κάθε μέρα';
@@ -217,7 +217,18 @@ document.addEventListener('submit',e=>{e.preventDefault();if(!guard())return;con
   if(s.id)upd(s.id,f);else{const id='h'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);ST.habits[id]={...f,created:key(day(0)),order:Math.max(0,...list().map(h=>h.order||0))+1};save('habits/'+id)}
   sheet(null);render();if(f.time&&f.time!==(s.was||''))toast('Αποθηκεύτηκε. Για την υπενθύμιση, πάτα Υπενθυμίσεις στο τέλος της λίστας.')});
 $('dlg').addEventListener('close',()=>{ui.sheet=null;document.body.append($('toast'))});
-document.addEventListener('change',async e=>{if(e.target.id!=='imp')return;try{const d=JSON.parse(await e.target.files[0].text()),ok=o=>o&&typeof o==='object'&&!Array.isArray(o)&&Object.values(o).every(v=>v&&typeof v==='object');if(!ok(d.habits)||!ok(d.logs))throw 0;const was=JSON.stringify(ST);ST.habits=d.habits;ST.logs=d.logs;cache();sheet(null);render();toast('Έγινε επαναφορά.',()=>{Object.assign(ST,JSON.parse(was));cache()})}catch{toast('Αυτό το αρχείο δεν είναι αντίγραφο της Έξις.')}});
+/* HabitKit export: in its quit habits a logged day is a slip and every other day is clean */
+const HKN={'no sugar':'Χωρίς ζάχαρη','no caffeine':'Χωρίς καφεΐνη','no smoking':'Χωρίς κάπνισμα','no series':'Χωρίς σειρές'},HKC={red:'red',orange:'gold',amber:'gold',yellow:'gold',lime:'green',green:'green',emerald:'green',teal:'teal',cyan:'teal',sky:'blue',blue:'blue',indigo:'violet',violet:'violet',purple:'violet',fuchsia:'pink',pink:'pink',rose:'pink'};
+function habitkit(d){const lk=(iso,off)=>new Date(Date.parse(iso)+(off??-new Date(iso).getTimezoneOffset())*6e4).toISOString().slice(0,10),tk=key(day(0));let nh=0,nd=0;
+  d.habits.forEach((x,ix)=>{const name=HKN[String(x.name).trim().toLowerCase()]||String(x.name).slice(0,60),q=!!x.isInverse,iv=(d.intervals||[]).filter(i=>i.habitId===x.id).sort((a,b)=>a.startDate<b.startDate?-1:1),cur=iv[iv.length-1]||{};
+    const log={};for(const c of d.completions)if(c.habitId===x.id&&c.amountOfCompletions>0)log[lk(c.date,c.timezoneOffsetInMinutes)]=c.amountOfCompletions;
+    const T=Math.max(1,Math.round(+cur.requiredNumberOfCompletionsPerDay)||1),st=[lk(x.createdAt),...(iv[0]?[lk(iv[0].startDate)]:[]),...Object.keys(log)].sort()[0],qs=q&&x.inverseStartDate?lk(x.inverseStartDate):st;
+    let id=list().find(h=>h.name===name)?.id;const cm=(d.categoryMappings||[]).find(m=>m.habitId===x.id),cat=(d.categories||[]).find(c=>c.id===cm?.categoryId)?.name;
+    if(!id){id='k'+String(x.id).replace(/[^a-z0-9]/gi,'').slice(0,20);ST.habits[id]={name,kind:q?'quit':'do',cat:cat||(q?'Κόβω':''),color:HKC[x.color]||'brown',freq:cur.type==='week'?'week':'daily',n:Math.min(7,Math.max(1,+cur.requiredNumberOfCompletions||1)),target:q?1:Math.min(99,T),time:'',archived:!!x.archived,order:Math.max(0,...list().map(h=>h.order||0))+1}}
+    const h=ST.habits[id];if(!h.created||st<h.created)h.created=st;nh++;
+    for(let t=from(st);key(t)<=tk;t=add(t,1)){const k=key(t),i=id+'_'+k.slice(0,4),inv=q&&k>=qs,v=inv?(log[k]?'x':k<tk?1:0):log[k]?(q?1:log[k]):0;if(!v)continue;const l=ST.logs[i]||(ST.logs[i]={h:id,d:{},n:{}});l.d??={};if(l.d[k]===undefined){l.d[k]=v;nd++}}});
+  return[nh,nd]}
+document.addEventListener('change',async e=>{if(e.target.id!=='imp')return;try{const d=JSON.parse(await e.target.files[0].text()),was=JSON.stringify(ST),ok=o=>o&&typeof o==='object'&&!Array.isArray(o)&&Object.values(o).every(v=>v&&typeof v==='object');if(Array.isArray(d.habits)&&Array.isArray(d.completions)){let n;try{n=habitkit(d)}catch(x){Object.assign(ST,JSON.parse(was));throw x}cache();sheet(null);render();return toast(`Πέρασαν ${n[0]} συνήθειες, ${n[1]} μέρες.`,()=>{Object.assign(ST,JSON.parse(was));cache()})}if(!ok(d.habits)||!ok(d.logs))throw 0;ST.habits=d.habits;ST.logs=d.logs;cache();sheet(null);render();toast('Έγινε επαναφορά.',()=>{Object.assign(ST,JSON.parse(was));cache()})}catch{toast('Αυτό το αρχείο δεν είναι αντίγραφο της Έξις ή του HabitKit.')}});
 let last=key(day(0));const beat=()=>{if(key(day(0))!==last){last=key(day(0));render()}};setInterval(beat,30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)beat()});
 
 ready=true;render();
